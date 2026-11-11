@@ -144,3 +144,11 @@ test('needs, board and verification text match the final Core behaviour (dogfood
   assert.doesNotMatch(main + cards, /source[^.\n]{0,40}\bmodel\b/i);
   assert.doesNotMatch(main + cards, /only to tell Kariz about a step it cannot see/);
 });
+
+test('the skill says verification and effective are the same trusted level and claimed is the session\'s own word', () => {
+  const main = fs.readFileSync(path.join(skill, 'SKILL.md'), 'utf8');
+  const ref = fs.readFileSync(path.join(skill, 'references', 'report-and-verify.md'), 'utf8');
+  assert.match(main, /`verification` and `effective`, both the level Kariz stands behind, and `claimed`, what the session wrote/);
+  assert.match(ref, /`verification` and `effective` \(the same value/);
+  assert.doesNotMatch(main + ref, /`claimed`\/`verification`/);
+});

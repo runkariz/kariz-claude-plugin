@@ -717,6 +717,471 @@
       ]
     },
     {
+      "name": "app_tenant_get",
+      "scope": "mcp:data",
+      "readOnly": true,
+      "params": [
+        {
+          "name": "app",
+          "required": true
+        },
+        {
+          "name": "tenantId",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "app_tenants_list",
+      "scope": "mcp:data",
+      "readOnly": true,
+      "params": [
+        {
+          "name": "app",
+          "required": true
+        },
+        {
+          "name": "status",
+          "required": false
+        },
+        {
+          "name": "search",
+          "required": false
+        },
+        {
+          "name": "cursor",
+          "required": false
+        },
+        {
+          "name": "limit",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "collection_describe",
+      "scope": "mcp:data",
+      "readOnly": true,
+      "params": [
+        {
+          "name": "table",
+          "required": true
+        },
+        {
+          "name": "tenant",
+          "required": false
+        },
+        {
+          "name": "dev",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "collection_query",
+      "scope": "mcp:data",
+      "readOnly": true,
+      "params": [
+        {
+          "name": "table",
+          "required": true
+        },
+        {
+          "name": "sql",
+          "required": true
+        },
+        {
+          "name": "params",
+          "required": false
+        },
+        {
+          "name": "tenant",
+          "required": false
+        },
+        {
+          "name": "dev",
+          "required": false
+        },
+        {
+          "name": "limit",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "collection_rows",
+      "scope": "mcp:data",
+      "readOnly": true,
+      "params": [
+        {
+          "name": "table",
+          "required": true
+        },
+        {
+          "name": "tenant",
+          "required": false
+        },
+        {
+          "name": "filter",
+          "required": false
+        },
+        {
+          "name": "columns",
+          "required": false
+        },
+        {
+          "name": "sort",
+          "required": false
+        },
+        {
+          "name": "descending",
+          "required": false
+        },
+        {
+          "name": "limit",
+          "required": false
+        },
+        {
+          "name": "offset",
+          "required": false
+        },
+        {
+          "name": "includeSystem",
+          "required": false
+        },
+        {
+          "name": "dev",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "entity_get",
+      "scope": "mcp:data",
+      "readOnly": true,
+      "params": [
+        {
+          "name": "type",
+          "required": true
+        },
+        {
+          "name": "id",
+          "required": true
+        },
+        {
+          "name": "fields",
+          "required": false
+        },
+        {
+          "name": "view",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "run_logs",
+      "scope": "mcp:data",
+      "readOnly": true,
+      "params": [
+        {
+          "name": "executionId",
+          "required": false
+        },
+        {
+          "name": "traceId",
+          "required": false
+        },
+        {
+          "name": "step",
+          "required": false
+        },
+        {
+          "name": "level",
+          "required": false
+        },
+        {
+          "name": "offset",
+          "required": false
+        },
+        {
+          "name": "limit",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "run_snapshot_get",
+      "scope": "mcp:data",
+      "readOnly": true,
+      "params": [
+        {
+          "name": "executionId",
+          "required": true
+        },
+        {
+          "name": "path",
+          "required": false
+        },
+        {
+          "name": "offset",
+          "required": false
+        },
+        {
+          "name": "limit",
+          "required": false
+        },
+        {
+          "name": "full",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "tenant_auth_status",
+      "scope": "mcp:data",
+      "readOnly": true,
+      "params": [
+        {
+          "name": "appId",
+          "required": false
+        },
+        {
+          "name": "appSystemName",
+          "required": false
+        },
+        {
+          "name": "tenantEmail",
+          "required": false
+        },
+        {
+          "name": "inheritsAuth",
+          "required": false
+        },
+        {
+          "name": "environment",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "tenant_group_get",
+      "scope": "mcp:data",
+      "readOnly": true,
+      "params": [
+        {
+          "name": "group",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "tenant_list",
+      "scope": "mcp:data",
+      "readOnly": true,
+      "params": [
+        {
+          "name": "query",
+          "required": false
+        },
+        {
+          "name": "page",
+          "required": false
+        },
+        {
+          "name": "pageSize",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "workflow_context_get",
+      "scope": "mcp:data",
+      "readOnly": true,
+      "params": [
+        {
+          "name": "executionId",
+          "required": true
+        },
+        {
+          "name": "path",
+          "required": true
+        },
+        {
+          "name": "offset",
+          "required": false
+        },
+        {
+          "name": "limit",
+          "required": false
+        },
+        {
+          "name": "full",
+          "required": false
+        },
+        {
+          "name": "callId",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "workflow_get_node",
+      "scope": "mcp:data",
+      "readOnly": true,
+      "params": [
+        {
+          "name": "workflowId",
+          "required": true
+        },
+        {
+          "name": "jTokenName",
+          "required": true
+        },
+        {
+          "name": "path",
+          "required": false
+        },
+        {
+          "name": "source",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "workflow_last_live_run",
+      "scope": "mcp:data",
+      "readOnly": true,
+      "params": [
+        {
+          "name": "workflowId",
+          "required": true
+        },
+        {
+          "name": "step",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "workflow_run_overview",
+      "scope": "mcp:data",
+      "readOnly": true,
+      "params": [
+        {
+          "name": "executionId",
+          "required": true
+        },
+        {
+          "name": "offset",
+          "required": false
+        },
+        {
+          "name": "callId",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "workflow_runs",
+      "scope": "mcp:data",
+      "readOnly": true,
+      "params": [
+        {
+          "name": "workflowId",
+          "required": false
+        },
+        {
+          "name": "tenant",
+          "required": false
+        },
+        {
+          "name": "status",
+          "required": false
+        },
+        {
+          "name": "origin",
+          "required": false
+        },
+        {
+          "name": "configuration",
+          "required": false
+        },
+        {
+          "name": "since",
+          "required": false
+        },
+        {
+          "name": "until",
+          "required": false
+        },
+        {
+          "name": "page",
+          "required": false
+        },
+        {
+          "name": "limit",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "workflow_test_mock_read",
+      "scope": "mcp:data",
+      "readOnly": true,
+      "params": [
+        {
+          "name": "workflowId",
+          "required": true
+        },
+        {
+          "name": "test",
+          "required": true
+        },
+        {
+          "name": "mockId",
+          "required": true
+        },
+        {
+          "name": "path",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "workflow_test_results",
+      "scope": "mcp:data",
+      "readOnly": true,
+      "params": [
+        {
+          "name": "testRunId",
+          "required": true
+        },
+        {
+          "name": "test",
+          "required": false
+        },
+        {
+          "name": "step",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "workflow_test_runs",
+      "scope": "mcp:data",
+      "readOnly": true,
+      "params": [
+        {
+          "name": "workflowId",
+          "required": false
+        },
+        {
+          "name": "limit",
+          "required": false
+        }
+      ]
+    },
+    {
       "name": "kariz_ask",
       "scope": "mcp:helper",
       "readOnly": false,

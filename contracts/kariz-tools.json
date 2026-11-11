@@ -736,6 +736,80 @@
       ]
     },
     {
+      "name": "kariz_board_get",
+      "scope": "mcp:helper",
+      "readOnly": false,
+      "params": [
+        {
+          "name": "project",
+          "required": true
+        },
+        {
+          "name": "includeDone",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "kariz_board_update",
+      "scope": "mcp:helper",
+      "readOnly": false,
+      "params": [
+        {
+          "name": "project",
+          "required": true
+        },
+        {
+          "name": "op",
+          "required": true
+        },
+        {
+          "name": "itemId",
+          "required": false
+        },
+        {
+          "name": "title",
+          "required": false
+        },
+        {
+          "name": "detail",
+          "required": false
+        },
+        {
+          "name": "status",
+          "required": false
+        },
+        {
+          "name": "ownerSessionId",
+          "required": false
+        },
+        {
+          "name": "clearOwner",
+          "required": false
+        },
+        {
+          "name": "roleHint",
+          "required": false
+        },
+        {
+          "name": "rank",
+          "required": false
+        },
+        {
+          "name": "blockedBy",
+          "required": false
+        },
+        {
+          "name": "producedIds",
+          "required": false
+        },
+        {
+          "name": "expectedVersion",
+          "required": false
+        }
+      ]
+    },
+    {
       "name": "kariz_cancel",
       "scope": "mcp:helper",
       "readOnly": false,
@@ -833,6 +907,44 @@
       ]
     },
     {
+      "name": "kariz_report",
+      "scope": "mcp:helper",
+      "readOnly": false,
+      "params": [
+        {
+          "name": "sessionId",
+          "required": true
+        },
+        {
+          "name": "reportId",
+          "required": false
+        },
+        {
+          "name": "withUsage",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "kariz_report_verify",
+      "scope": "mcp:helper",
+      "readOnly": false,
+      "params": [
+        {
+          "name": "reportId",
+          "required": true
+        },
+        {
+          "name": "verdict",
+          "required": true
+        },
+        {
+          "name": "note",
+          "required": false
+        }
+      ]
+    },
+    {
       "name": "kariz_reverify",
       "scope": "mcp:helper",
       "readOnly": false,
@@ -855,6 +967,63 @@
         {
           "name": "sessionId",
           "required": true
+        }
+      ]
+    },
+    {
+      "name": "kariz_session_find",
+      "scope": "mcp:helper",
+      "readOnly": false,
+      "params": [
+        {
+          "name": "by",
+          "required": true
+        },
+        {
+          "name": "value",
+          "required": true
+        },
+        {
+          "name": "project",
+          "required": false
+        },
+        {
+          "name": "limit",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "kariz_session_get",
+      "scope": "mcp:helper",
+      "readOnly": false,
+      "params": [
+        {
+          "name": "sessionId",
+          "required": true
+        },
+        {
+          "name": "withUsage",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "kariz_session_history",
+      "scope": "mcp:helper",
+      "readOnly": false,
+      "params": [
+        {
+          "name": "sessionId",
+          "required": true
+        },
+        {
+          "name": "before",
+          "required": false
+        },
+        {
+          "name": "take",
+          "required": false
         }
       ]
     },
@@ -934,6 +1103,21 @@
         },
         {
           "name": "claudeSessionId",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "kariz_session_transcript",
+      "scope": "mcp:helper",
+      "readOnly": false,
+      "params": [
+        {
+          "name": "sessionId",
+          "required": true
+        },
+        {
+          "name": "page",
           "required": false
         }
       ]

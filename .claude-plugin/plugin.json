@@ -1,0 +1,17 @@
+{
+  "name": "kariz",
+  "displayName": "Kariz",
+  "version": "0.1.0",
+  "description": "Build and check Kariz connectors, workflows, collections and apps from your own Claude: read your workspace directly and hand the building to Kariz's helper agents, with progress, cards and a verified final report.",
+  "author": { "name": "Kariz" },
+  "keywords": ["kariz", "workflows", "connectors", "mcp"],
+  "userConfig": {
+    "kariz_api_key": {
+      "type": "string",
+      "title": "Kariz build key",
+      "description": "A Kariz build key (starts with kzk_), created in Kariz under API keys with the scopes mcp:read and mcp:helper. It is stored in your system's secure storage, never in a file.",
+      "required": true,
+      "sensitive": true
+    }
+  }
+}

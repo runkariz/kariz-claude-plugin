@@ -1,0 +1,92 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import zlib from 'node:zlib';
+import { fileURLToPath } from 'node:url';
+import { checkSkill } from '../scripts/check-skill.mjs';
+import { buildSkillZip } from '../scripts/build-skill-zip.mjs';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const contracts = path.join(root, 'contracts');
+const skill = path.join(root, 'skills', 'kariz-orchestrator');
+
+function copySkill(mutate) {
+  const dir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'kariz-skill-')), 'kariz-orchestrator');
+  fs.cpSync(skill, dir, { recursive: true });
+  mutate(dir);
+  return dir;
+}
+const edit = (dir, file, fn) => { const p = path.join(dir, file); fs.writeFileSync(p, fn(fs.readFileSync(p, 'utf8'))); };
+
+test('the real skill passes the guard', () => assert.deepEqual(checkSkill(skill, contracts), []));
+
+test('an unknown tool name is refused', () => {
+  const d = copySkill(dir => edit(dir, 'SKILL.md', t => t + '\nCall `kariz_does_not_exist` now.\n'));
+  assert.match(checkSkill(d, contracts).join('\n'), /kariz_does_not_exist/);
+});
+test('a Claude Code-only frontmatter key is refused', () => {
+  const d = copySkill(dir => edit(dir, 'SKILL.md', t => t.replace('metadata:', 'disable-model-invocation: true\nmetadata:')));
+  assert.match(checkSkill(d, contracts).join('\n'), /disable-model-invocation/);
+});
+test('allowed-tools is refused', () => {
+  const d = copySkill(dir => edit(dir, 'SKILL.md', t => t.replace('metadata:', 'allowed-tools: Read\nmetadata:')));
+  assert.match(checkSkill(d, contracts).join('\n'), /allowed-tools/);
+});
+test('shell injection and CLAUDE variables in the body are refused', () => {
+  const d = copySkill(dir => edit(dir, 'SKILL.md', t => t + '\nBranch: !`git branch`\nDir: ${CLAUDE_SKILL_DIR}\n'));
+  const out = checkSkill(d, contracts).join('\n');
+  assert.match(out, /shell injection/);
+  assert.match(out, /CLAUDE_/);
+});
+test('a broken reference link and a wrong folder name are refused', () => {
+  const d = copySkill(dir => edit(dir, 'SKILL.md', t => t + '\nSee `references/nope.md`.\n'));
+  assert.match(checkSkill(d, contracts).join('\n'), /nope\.md/);
+  const wrong = path.join(path.dirname(copySkill(() => {})), 'other-name');
+  fs.cpSync(skill, wrong, { recursive: true });
+  assert.match(checkSkill(wrong, contracts).join('\n'), /must equal the folder name/);
+});
+test('a pending name that already exists in the snapshot must leave the pending list', () => {
+  const c = fs.mkdtempSync(path.join(os.tmpdir(), 'kariz-contracts-'));
+  for (const f of ['kariz-tools.json', 'guard-words.json']) fs.copyFileSync(path.join(contracts, f), path.join(c, f));
+  fs.writeFileSync(path.join(c, 'pending.json'), JSON.stringify({ tools: ['kariz_wait'] }));
+  assert.match(checkSkill(skill, c).join('\n'), /remove it from contracts\/pending\.json/);
+});
+
+test('every kariz_ tool in the snapshot has a side and the read ones are read-only', () => {
+  const snap = JSON.parse(fs.readFileSync(path.join(contracts, 'kariz-tools.json'), 'utf8'));
+  assert.ok(snap.tools.length > 40);
+  for (const t of snap.tools) {
+    assert.ok(['mcp:read', 'mcp:helper', 'mcp:data'].includes(t.scope), t.name);
+    if (t.scope === 'mcp:read') assert.equal(t.readOnly, true, t.name);
+  }
+});
+
+test('the ZIP has the folder at the root, the right files, and unpacks with a real unzip', () => {
+  const out = buildSkillZip(root, fs.mkdtempSync(path.join(os.tmpdir(), 'kariz-zip-')));
+  assert.match(path.basename(out), /^kariz-orchestrator-0\.1\.0\.zip$/);
+  assert.ok(fs.statSync(out).size < 200 * 1024);
+  const buf = fs.readFileSync(out);
+  // read the central directory ourselves
+  const eocd = buf.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
+  const count = buf.readUInt16LE(eocd + 10);
+  let p = buf.readUInt32LE(eocd + 16);
+  const names = [];
+  for (let i = 0; i < count; i++) {
+    const nlen = buf.readUInt16LE(p + 28), elen = buf.readUInt16LE(p + 30), clen = buf.readUInt16LE(p + 32);
+    names.push(buf.toString('utf8', p + 46, p + 46 + nlen));
+    p += 46 + nlen + elen + clen;
+  }
+  assert.ok(names.includes('kariz-orchestrator/SKILL.md'));
+  assert.ok(names.every(n => n.startsWith('kariz-orchestrator/')));
+  assert.ok(names.includes('kariz-orchestrator/references/wait-loop.md'));
+  try {
+    const listing = execFileSync('unzip', ['-tq', out], { encoding: 'utf8' });
+    assert.match(listing, /No errors/);
+  } catch (e) { if (e.code !== 'ENOENT') throw e; }
+  // deterministic
+  const again = buildSkillZip(root, fs.mkdtempSync(path.join(os.tmpdir(), 'kariz-zip-')));
+  assert.ok(buf.equals(fs.readFileSync(again)));
+});

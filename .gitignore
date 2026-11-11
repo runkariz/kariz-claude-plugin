@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.kariz/.state.json
+.env
+.env.*
+*.key
+.claude/settings.local.json

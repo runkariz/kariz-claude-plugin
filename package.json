@@ -1,0 +1,14 @@
+{
+  "name": "kariz-claude-plugin",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Claude Code plugin and portable skill for working with Kariz from your own Claude",
+  "scripts": {
+    "check": "node scripts/check-skill.mjs",
+    "test": "node --test test/*.test.mjs",
+    "build:zip": "node scripts/build-skill-zip.mjs",
+    "validate": "claude plugin validate . --strict"
+  },
+  "engines": { "node": ">=22.2" }
+}

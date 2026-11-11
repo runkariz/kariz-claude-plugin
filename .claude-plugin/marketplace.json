@@ -1,0 +1,12 @@
+{
+  "name": "kariz",
+  "owner": { "name": "Kariz" },
+  "description": "Kariz plugins for Claude Code",
+  "plugins": [
+    {
+      "name": "kariz",
+      "source": "./",
+      "description": "Work with your Kariz workspace from Claude Code: the kariz-orchestrator skill, the Kariz MCP connection, a project hint and an optional status line."
+    }
+  ]
+}

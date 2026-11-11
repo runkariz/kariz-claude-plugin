@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "kariz": {
+      "type": "http",
+      "url": "https://api.trykariz.com/api/agent/mcp",
+      "headers": { "Authorization": "Bearer ${KARIZ_API_KEY}" }
+    }
+  }
+}

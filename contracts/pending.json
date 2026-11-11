@@ -1,0 +1,8 @@
+{
+  "comment": "Tool names the skill may mention before they are in kariz-tools.json (merged in Kariz Core later). The guard fails when a name here appears in kariz-tools.json: remove it then.",
+  "tools": [
+    "kariz_report", "kariz_report_verify", "kariz_board_get", "kariz_board_update",
+    "kariz_session_get", "kariz_session_find", "kariz_session_history", "kariz_session_transcript",
+    "api_manifest"
+  ]
+}

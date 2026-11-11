@@ -2,7 +2,7 @@
 
 ## Roles
 - **coord**: the project's advisor. Opened by `kariz_project_open`. It plans and answers "what exists / what fits / what are the risks". It never builds; do not ask it to.
-- **connector**: imports and designs connectors and endpoints from the user's API facts (base URL, auth type, sample calls), with endpoint tests on mocks.
+- **connector**: imports and designs connectors and endpoints from the user's API facts (base URL, auth type, sample calls), with endpoint tests on mocks. It can only create a connector by IMPORTING one; there is no create-from-scratch tool yet. So give it a spec or a documentation URL (OpenAPI, Postman, a docs site). The path it follows is `stream_quote` (what the extraction would cost), then a card the PERSON approves (the paid-run card, `streamRun`: human only, you cannot answer it), then `stream_run_authorize`, `stream_start` (follow it with `stream_status` / `stream_wait`), and `connector_import`. With NO spec and no docs URL there is nothing to import: tell the user that and ask them for the URL; do not ask the helper to invent a connector. If a connector helper says a tool is "not available here", do not take it at face value: ask which step of that path failed, and read the session (`kariz_session_get`) before telling the user it cannot be done.
 - **auth-test**: connect links and auth checks. It never designs. Sign-ins that need the person (OAuth consent, entering credentials) come back as cards or NEEDS YOU items.
 - **workflow**: builds and test-runs workflows.
 - **qa**: reads, runs tests and verifies what the others built. It fixes nothing: send the findings back to the builder role.

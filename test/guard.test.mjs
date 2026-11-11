@@ -111,3 +111,12 @@ test('the reference names the four report fields it relies on (the names Core\'s
   const ref = fs.readFileSync(path.join(skill, 'references', 'report-and-verify.md'), 'utf8');
   for (const field of ['effective', 'claimed', 'backedByLedger', 'verificationUnbacked']) assert.ok(ref.includes(field), field);
 });
+
+test('the connector role text gives the import path and what to do without a spec or docs URL', () => {
+  const ref = fs.readFileSync(path.join(skill, 'references', 'roles-and-modes.md'), 'utf8');
+  for (const step of ['stream_quote', 'stream_run_authorize', 'stream_start', 'connector_import', 'streamRun']) assert.ok(ref.includes(step), step);
+  assert.match(ref, /no create-from-scratch tool/);
+  assert.match(ref, /NO spec and no docs URL/);
+  assert.match(ref, /ask them for the URL/);
+  assert.match(ref, /not available here/);
+});

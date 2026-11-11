@@ -53,3 +53,20 @@ test('the status line script is copied to a stable folder and still runs from th
   assert.equal(r.stdout, 'Kariz: helper busy · started\n');
   assert.ok(!fs.existsSync(path.join(home, '.claude', 'settings.json')));
 });
+
+test('the debug file records only the shape of the payload, never values', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kariz-dbg-'));
+  const file = path.join(dir, 'shape.jsonl');
+  const secret = 'SECRET-VALUE-123';
+  const r = spawnSync(process.execPath, [path.join(root, 'scripts', 'track.mjs')], {
+    input: JSON.stringify({ session_id: 'c5', tool_name: 'mcp__plugin_kariz_kariz__kariz_wait', tool_input: { sessionId: 'h5', message: secret },
+      tool_response: { content: [{ type: 'text', text: JSON.stringify({ state: 'busy', reply: secret, events: [] }) }] } }),
+    env: { ...process.env, KARIZ_STATE_DIR: dir, KARIZ_TRACK_DEBUG_FILE: file }, encoding: 'utf8' });
+  assert.equal(r.status, 0);
+  const text = fs.readFileSync(file, 'utf8');
+  assert.ok(!text.includes(secret));
+  const line = JSON.parse(text.trim());
+  assert.deepEqual([line.tool_response_type, line.parsed_as_object], ['object', true]);
+  assert.deepEqual(line.content.map(c => c.type), ['text']);
+  assert.ok(line.parsed_keys.includes('state'));
+});

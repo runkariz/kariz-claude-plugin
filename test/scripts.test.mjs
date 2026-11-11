@@ -44,9 +44,10 @@ test('session-start reads .kariz/project.json from the folder or a parent, and a
 
 test('the status line script is copied to a stable folder and still runs from there', () => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'kariz-home-'));
-  const file = installStatusline(home);
+  const configDir = path.join(home, '.claude');
+  const file = installStatusline(configDir);
   assert.equal(file, path.join(home, '.claude', 'kariz', 'statusline.mjs'));
-  installStatusline(home); // second call: nothing to change
+  installStatusline(configDir); // second call: nothing to change
   const state = fs.mkdtempSync(path.join(os.tmpdir(), 'kariz-state-'));
   run('track.mjs', { session_id: 'c9', tool_name: 'kariz_ask', tool_input: { sessionId: 'h9' }, tool_response: '{}' }, { KARIZ_STATE_DIR: state });
   const r = spawnSync(process.execPath, [file], { input: JSON.stringify({ session_id: 'c9' }), env: { ...process.env, KARIZ_STATE_DIR: state }, encoding: 'utf8' });
@@ -69,4 +70,17 @@ test('the debug file records only the shape of the payload, never values', () =>
   assert.deepEqual([line.tool_response_type, line.parsed_as_object], ['object', true]);
   assert.deepEqual(line.content.map(c => c.type), ['text']);
   assert.ok(line.parsed_keys.includes('state'));
+});
+
+test('a separate profile (CLAUDE_CONFIG_DIR) keeps its state and status line script inside that folder, not in ~/.claude', () => {
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'kariz-profile-'));
+  const env = { ...process.env, CLAUDE_CONFIG_DIR: profile, KARIZ_STATE_DIR: '' };
+  delete env.KARIZ_STATE_DIR; delete env.KARIZ_HOME_DIR;
+  const start = spawnSync(process.execPath, [path.join(root, 'scripts', 'session-start.mjs')], { input: JSON.stringify({ cwd: os.tmpdir() }), env, encoding: 'utf8' });
+  assert.equal(start.status, 0);
+  assert.ok(fs.existsSync(path.join(profile, 'kariz', 'statusline.mjs')));
+  spawnSync(process.execPath, [path.join(root, 'scripts', 'track.mjs')], { input: JSON.stringify({ session_id: 'p1', tool_name: 'kariz_ask', tool_input: { sessionId: 'h1' }, tool_response: '{}' }), env, encoding: 'utf8' });
+  assert.ok(fs.existsSync(path.join(profile, 'kariz-state', 'p1.json')));
+  const line = spawnSync(process.execPath, [path.join(profile, 'kariz', 'statusline.mjs')], { input: JSON.stringify({ session_id: 'p1' }), env, encoding: 'utf8' });
+  assert.equal(line.stdout, 'Kariz: helper busy · started\n');
 });

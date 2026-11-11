@@ -7,8 +7,13 @@ import path from 'node:path';
 export const STALE_MS = 10 * 60 * 1000;
 const MAX_LINE = 80;
 
+/** Claude Code's config folder: CLAUDE_CONFIG_DIR when the user runs a separate profile, else ~/.claude. */
+export function claudeDir() {
+  return process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude');
+}
+
 export function stateDir() {
-  return path.join(process.env.KARIZ_STATE_DIR || path.join(os.homedir(), '.claude', 'kariz-state'));
+  return process.env.KARIZ_STATE_DIR || path.join(claudeDir(), 'kariz-state');
 }
 
 export function safeId(id) {

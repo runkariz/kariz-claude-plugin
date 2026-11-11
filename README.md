@@ -27,7 +27,7 @@ Claude Code, one step: `/plugin install kariz --marketplace <owner>/kariz-claude
 - It never publishes to live, sends to real people, reads or writes secrets, or deletes data for you. Those steps come back to you as a "needs you" list.
 - It shows no spend in progress lines. Helper work is billed in Kariz credits, not to your Claude plan; ask for usage when you want to see it.
 - Anything Claude reads from Kariz is sent to Anthropic as part of your chat.
-- The plugin writes two small things on your machine: short progress state in `~/.claude/kariz-state/` and a copy of the status line script in `~/.claude/kariz/`. It never edits your Claude settings.
+- The plugin writes two small things on your machine: short progress state in `~/.claude/kariz-state/` and a copy of the status line script in `~/.claude/kariz/` (inside `CLAUDE_CONFIG_DIR` instead, when you run a separate profile). It never edits your Claude settings.
 
 ## Development
 

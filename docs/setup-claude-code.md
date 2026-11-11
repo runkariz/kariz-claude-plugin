@@ -26,7 +26,7 @@ The plugin cannot switch on a status line itself. To show `Kariz: helper busy ·
 ```json
 { "statusLine": { "type": "command", "command": "node \"$HOME/.claude/kariz/statusline.mjs\"", "refreshInterval": 5 } }
 ```
-It shows names and states only, never cost. If you already have a status line, call this script from yours.
+If you run Claude Code with a separate config folder (`CLAUDE_CONFIG_DIR`), the script and the state live inside that folder: use `$CLAUDE_CONFIG_DIR/kariz/statusline.mjs` in the snippet. It shows names and states only, never cost. If you already have a status line, call this script from yours.
 
 ## Without the plugin
 Add the server by hand (the key is then in your Claude config; the plugin route is safer):

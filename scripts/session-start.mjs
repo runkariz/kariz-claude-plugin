@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readStdin } from './lib/state.mjs';
+import { readStdin, claudeDir } from './lib/state.mjs';
 
 export function readProject(startDir) {
   let dir = path.resolve(startDir);
@@ -26,10 +26,10 @@ export function readProject(startDir) {
   return null;
 }
 
-/** Copies the status line script to a stable path (~/.claude/kariz/) so the user's statusLine setting never has to point into the plugin cache. Only that folder is written; settings are never touched. */
-export function installStatusline(homeDir = process.env.KARIZ_HOME_DIR || os.homedir()) {
+/** Copies the status line script to a stable path (<Claude config folder>/kariz/, normally ~/.claude/kariz/) so the user's statusLine setting never has to point into the plugin cache. Only that folder is written; settings are never touched. */
+export function installStatusline(configDir = process.env.KARIZ_HOME_DIR ? path.join(process.env.KARIZ_HOME_DIR, '.claude') : claudeDir()) {
   const here = path.dirname(fileURLToPath(import.meta.url));
-  const target = path.join(homeDir, '.claude', 'kariz');
+  const target = path.join(configDir, 'kariz');
   const files = [['statusline.mjs', 'statusline.mjs'], [path.join('lib', 'state.mjs'), path.join('lib', 'state.mjs')]];
   for (const [from, to] of files) {
     const src = fs.readFileSync(path.join(here, from));

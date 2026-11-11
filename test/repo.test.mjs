@@ -1,0 +1,41 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const read = f => fs.readFileSync(path.join(root, f), 'utf8');
+
+test('the repository is ready to publish: no placeholders, MIT licence, privacy URL, repository, icon', () => {
+  const plugin = JSON.parse(read('.claude-plugin/plugin.json'));
+  assert.equal(plugin.license, 'MIT');
+  assert.equal(plugin.repository, 'https://github.com/runkariz/kariz-claude-plugin');
+  assert.equal(plugin.privacyPolicyUrl, 'https://trykariz.com/privacy');
+  assert.match(read('LICENSE'), /^MIT License\n\nCopyright \(c\) 2026 Kariz\n/);
+  const market = JSON.parse(read('.claude-plugin/marketplace.json'));
+  assert.ok(market.plugins.every(p => p.license === 'MIT'));
+  // no placeholder left in any text file
+  for (const f of ['README.md', 'SECURITY.md', 'CHANGELOG.md', ...fs.readdirSync(path.join(root, 'docs')).map(n => 'docs/' + n)])
+    assert.ok(!/<owner>|TODO|to be added/i.test(read(f)), f);
+  assert.match(read('README.md'), /runkariz\/kariz-claude-plugin/);
+  assert.match(read('README.md'), /https:\/\/api\.trykariz\.com\/api\/agent\/mcp/);
+  assert.match(read('README.md'), /claude_mcp/);
+  // the icon is a square PNG of 512 px
+  const png = fs.readFileSync(path.join(root, '.claude-plugin', 'icon.png'));
+  assert.deepEqual([...png.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [512, 512]);
+  assert.ok(png.length < 2 * 1024 * 1024);
+});
+
+test('the security policy names GitHub private vulnerability reporting and carries no email address', () => {
+  const s = read('SECURITY.md');
+  assert.match(s, /private vulnerability reporting/i);
+  assert.match(s, /Report a vulnerability/);
+  assert.ok(!/[\w.+-]+@[\w-]+\.[\w.]+/.test(s));
+});
+
+test('the setup docs use the real marketplace', () => {
+  assert.match(read('docs/setup-claude-code.md'), /claude plugin marketplace add runkariz\/kariz-claude-plugin/);
+  assert.match(read('docs/setup-claude-web.md'), /claude_mcp/);
+});

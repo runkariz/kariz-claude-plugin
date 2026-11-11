@@ -10,5 +10,8 @@
     "build:zip": "node scripts/build-skill-zip.mjs",
     "validate": "claude plugin validate . --strict"
   },
-  "engines": { "node": ">=22.2" }
+  "engines": {
+    "node": ">=22.2"
+  },
+  "license": "MIT"
 }

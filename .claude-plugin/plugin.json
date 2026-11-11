@@ -3,8 +3,19 @@
   "displayName": "Kariz",
   "version": "0.1.0",
   "description": "Build and check Kariz connectors, workflows, collections and apps from your own Claude: read your workspace directly and hand the building to Kariz's helper agents, with progress, cards and a verified final report.",
-  "author": { "name": "Kariz" },
-  "keywords": ["kariz", "workflows", "connectors", "mcp"],
+  "author": {
+    "name": "Kariz"
+  },
+  "homepage": "https://trykariz.com",
+  "repository": "https://github.com/runkariz/kariz-claude-plugin",
+  "license": "MIT",
+  "keywords": [
+    "kariz",
+    "workflows",
+    "connectors",
+    "mcp"
+  ],
+  "privacyPolicyUrl": "https://trykariz.com/privacy",
   "userConfig": {
     "kariz_api_key": {
       "type": "string",

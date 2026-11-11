@@ -3,10 +3,10 @@
 1. Create a build key with `mcp:read` and `mcp:helper` ([key-scopes.md](key-scopes.md)).
 2. Add this repository as a plugin marketplace and install the plugin:
    ```
-   claude plugin marketplace add <owner>/kariz-claude-plugin
+   claude plugin marketplace add runkariz/kariz-claude-plugin
    claude plugin install kariz@kariz
    ```
-   (Inside a session, the same with `/plugin marketplace add ...` and `/plugin install kariz@kariz`. On Claude Code 2.1.275 or later one step does both: `/plugin install kariz --marketplace <owner>/kariz-claude-plugin`.)
+   (Inside a session, the same with `/plugin marketplace add ...` and `/plugin install kariz@kariz`. On Claude Code 2.1.275 or later one step does both: `/plugin install kariz --marketplace runkariz/kariz-claude-plugin`.)
 3. When the plugin is enabled, Claude Code asks for **Kariz build key**. Paste the key there. It is stored in your system's secure storage, not in a file.
 4. Check the connection: run `/mcp`; `kariz` should be connected. Ask Claude: "List my Kariz connectors."
 5. Work as usual: "Build a workflow that ..." The `kariz-orchestrator` skill makes Claude read directly and use Kariz's helpers for the building.

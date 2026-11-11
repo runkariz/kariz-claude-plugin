@@ -26,15 +26,25 @@ function clean(text, max = MAX_LINE) {
   return t.length > max ? t.slice(0, max - 1) + '…' : t;
 }
 
-/** The MCP result of a tool call in whatever shape the hook payload has: a JSON string, {content:[{type:'text',text}]}, an object, or nothing. */
+/**
+ * The MCP result of a tool call in whatever shape the hook payload has. Seen for real (Claude Code 2.1.322, plugin MCP server): `tool_response` is an ARRAY of content blocks
+ * ([{type:'text', text:'<json>'}]). Also accepted: a JSON string, {content:[...]}, {text}, or the result object itself.
+ */
 export function extractResult(response) {
   let v = response;
-  if (v && typeof v === 'object' && Array.isArray(v.content)) v = v.content.map(c => (c && typeof c.text === 'string' ? c.text : '')).join('');
+  if (Array.isArray(v)) v = joinText(v) ?? (v.length === 1 && v[0] && typeof v[0] === 'object' ? v[0] : null);
+  else if (v && typeof v === 'object' && Array.isArray(v.content)) v = joinText(v.content);
   else if (v && typeof v === 'object' && typeof v.text === 'string') v = v.text;
   if (typeof v === 'string') {
     try { v = JSON.parse(v); } catch { return null; }
   }
-  return v && typeof v === 'object' ? v : null;
+  return v && typeof v === 'object' && !Array.isArray(v) ? v : null;
+}
+
+/** The text of content blocks joined, or null when none of them has any. */
+function joinText(blocks) {
+  const parts = blocks.map(b => (typeof b === 'string' ? b : b && typeof b.text === 'string' ? b.text : null)).filter(t => t !== null);
+  return parts.length ? parts.join('') : null;
 }
 
 /** tool_name `mcp__plugin_kariz_kariz__kariz_wait` -> `kariz_wait` */

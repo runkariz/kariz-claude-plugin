@@ -10,6 +10,15 @@ test('shortName strips the plugin MCP prefix', () => {
   assert.equal(shortName('kariz_wait'), 'kariz_wait');
 });
 
+test('extractResult reads the real shape: tool_response is an array of text content blocks', () => {
+  const o = { state: 'idle', events: [{ line: 'done' }], openNeeds: 1 };
+  assert.deepEqual(extractResult([{ type: 'text', text: JSON.stringify(o) }]), o);
+  assert.deepEqual(extractResult([{ type: 'text', text: '{"state":' }, { type: 'text', text: '"idle"}' }]), { state: 'idle' });
+  assert.deepEqual(extractResult([o]), o); // a single already-parsed object
+  assert.equal(extractResult([{ type: 'image' }, { type: 'text', text: 'not json' }]), null);
+  assert.equal(extractResult([]), null);
+});
+
 test('extractResult reads a JSON string, a content array, an object, and gives null for garbage', () => {
   const o = { state: 'busy' };
   assert.deepEqual(extractResult(JSON.stringify(o)), o);
@@ -50,6 +59,11 @@ test('hostile or unparsable input never throws and unsafe ids are ignored', () =
   const s = apply(emptyState(), tool('kariz_wait'), { sessionId: 's4' }, { state: 'busy', events: [{ line: 'a\u0000b\nc'.padEnd(200, 'x') }] }, T);
   assert.ok(!/[\u0000\n]/.test(render(s, T + 1)));
   assert.ok(render(s, T + 1).length < 140);
+});
+
+test('a kariz_wait whose response is the real array shape updates the state', () => {
+  const s = apply(emptyState(), tool('kariz_wait'), { sessionId: 'r1' }, [{ type: 'text', text: JSON.stringify({ state: 'busy', events: [{ line: 'saved endpoint' }], openNeeds: 2 }) }], T);
+  assert.equal(render(s, T + 1), 'Kariz: helper busy · saved endpoint · needs you (2)');
 });
 
 test('several busy helpers are counted', () => {

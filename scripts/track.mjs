@@ -10,6 +10,7 @@ export function shapeOf(payload) {
   const out = { tool_name: payload.tool_name, payload_keys: Object.keys(payload).sort(), tool_response_type: kind };
   if (r && typeof r === 'object' && !Array.isArray(r)) out.tool_response_keys = Object.keys(r).sort();
   if (r && typeof r === 'object' && Array.isArray(r.content)) out.content = r.content.map(c => ({ type: c && c.type, text_length: c && typeof c.text === 'string' ? c.text.length : undefined }));
+  if (Array.isArray(r)) out.array = r.map(b => ({ kind: Array.isArray(b) ? 'array' : b === null ? 'null' : typeof b, keys: b && typeof b === 'object' && !Array.isArray(b) ? Object.keys(b).sort() : undefined, type: b && typeof b.type === 'string' ? b.type : undefined, text_length: b && typeof b.text === 'string' ? b.text.length : undefined }));
   if (typeof r === 'string') out.string_length = r.length;
   const parsed = extractResult(r);
   out.parsed_as_object = parsed !== null;

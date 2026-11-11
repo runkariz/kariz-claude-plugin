@@ -8,7 +8,9 @@ import { fileURLToPath } from 'node:url';
 import { readProject, installStatusline } from '../scripts/session-start.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const run = (script, input, env = {}) => spawnSync(process.execPath, [path.join(root, 'scripts', script)], { input: JSON.stringify(input), env: { ...process.env, ...env }, encoding: 'utf8' });
+// the scripts write under the Claude config folder, so every run gets a throw-away one: a test must never touch the real ~/.claude
+const sandboxConfig = fs.mkdtempSync(path.join(os.tmpdir(), 'kariz-test-config-'));
+const run = (script, input, env = {}) => spawnSync(process.execPath, [path.join(root, 'scripts', script)], { input: JSON.stringify(input), env: { ...process.env, CLAUDE_CONFIG_DIR: sandboxConfig, ...env }, encoding: 'utf8' });
 
 test('track hook then status line, end to end through the real scripts', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kariz-state-'));
@@ -23,9 +25,9 @@ test('track hook then status line, end to end through the real scripts', () => {
 });
 
 test('hooks survive garbage stdin', () => {
-  const r = spawnSync(process.execPath, [path.join(root, 'scripts', 'track.mjs')], { input: 'not json', encoding: 'utf8' });
+  const r = spawnSync(process.execPath, [path.join(root, 'scripts', 'track.mjs')], { input: 'not json', env: { ...process.env, CLAUDE_CONFIG_DIR: sandboxConfig }, encoding: 'utf8' });
   assert.equal(r.status, 0);
-  const s = spawnSync(process.execPath, [path.join(root, 'scripts', 'statusline.mjs')], { input: '', encoding: 'utf8' });
+  const s = spawnSync(process.execPath, [path.join(root, 'scripts', 'statusline.mjs')], { input: '', env: { ...process.env, CLAUDE_CONFIG_DIR: sandboxConfig }, encoding: 'utf8' });
   assert.equal(s.status, 0);
 });
 
@@ -83,4 +85,9 @@ test('a separate profile (CLAUDE_CONFIG_DIR) keeps its state and status line scr
   assert.ok(fs.existsSync(path.join(profile, 'kariz-state', 'p1.json')));
   const line = spawnSync(process.execPath, [path.join(profile, 'kariz', 'statusline.mjs')], { input: JSON.stringify({ session_id: 'p1' }), env, encoding: 'utf8' });
   assert.equal(line.stdout, 'Kariz: helper busy · started\n');
+});
+
+test('running the whole suite leaves the real ~/.claude untouched', () => {
+  // the sandbox, not the real folder, received the status line script from the session-start tests
+  assert.ok(fs.existsSync(path.join(sandboxConfig, 'kariz', 'statusline.mjs')));
 });

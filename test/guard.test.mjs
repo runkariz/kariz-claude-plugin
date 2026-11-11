@@ -158,8 +158,9 @@ test('the interim collection-test guidance is in the skill (assert on the write 
   const report = fs.readFileSync(path.join(skill, 'references', 'report-and-verify.md'), 'utf8');
   assert.match(roles, /write step's OWN output/);
   assert.match(roles, /throwaway place/);
-  assert.match(roles, /returns 0 rows when the collection table was never created/);
   assert.match(roles, /do not ask for a read-back step just to prove a write/);
+  assert.match(roles, /does see the rows that run wrote/);
   assert.match(report, /returned zero rows proves nothing/);
-  assert.match(roles, /interim note/);
+  // no worker-bug sentence: the fix ships in the same release
+  assert.doesNotMatch(roles + report, /never created|interim note|worker bug/i);
 });

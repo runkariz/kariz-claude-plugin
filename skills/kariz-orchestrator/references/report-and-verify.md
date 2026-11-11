@@ -17,4 +17,4 @@ Process:
 
 Shape of your answer: Done (with levels) / Only you can do / Assumed / Not done. Short lines; no raw output; no secrets, no tenant emails, no row data.
 
-Tests that touch collections (interim): a test run's collection data is deleted after the run, so a `qa` or builder report must not claim a write was proven by reading rows back later. A write is shown by the write step's own output in the test result (counts such as `upserted_count`, `written`, `skipped`, and that the step succeeded). A test that passes only because a read step returned zero rows proves nothing: treat it as `not_verified`.
+Tests that touch collections: a test run's collection data is deleted after the run, so a `qa` or builder report must not claim a write was proven by reading rows back later. A write is shown by the write step's own output in the test result (counts such as `upserted_count`, `written`, `skipped`, and that the step succeeded). A test that passes only because a read step returned zero rows proves nothing: treat it as `not_verified`.

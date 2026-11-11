@@ -220,3 +220,12 @@ test('the own-app reference answers "I want a Kariz agent on my app, how do I se
   assert.match(ref, /Do not invent/);
   assert.doesNotMatch(ref, /Bearer [A-Za-z0-9_-]{20,}/);
 });
+
+test('the own-app reference carries the salon-trial fixes (read-only annotation, transport first, models list, no join promise, no test scaffolding in the prompt)', () => {
+  const ref = fs.readFileSync(path.join(skill, 'references', 'own-app-agent.md'), 'utf8');
+  for (const s of ['ReadOnly = true', 'readOnlyHint', 'WRITING tool', 'GET /api/agents/models', '?agent=<slug>', 'Do not promise that a second server', 'creates a NEW connector', 'literal address',
+    'clears the tools of every server', 'Never put test scaffolding into the live prompt', 'fix the test, not the agent']) assert.ok(ref.includes(s), s);
+  assert.ok(ref.indexOf('`streamable-http`') < ref.indexOf('ModelContextProtocol.AspNetCore'));
+  assert.doesNotMatch(ref, /will join the same connector/i);
+});
+

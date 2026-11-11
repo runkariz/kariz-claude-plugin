@@ -13,6 +13,7 @@ Use this when the user says "I want a Kariz agent for my app / backend", "how do
 Say this split to the user at the start, then go step by step. REST endpoints in a Kariz connector are an alternative when the app already has an API with docs; MCP is the better fit when the agent should call the app's own business operations (check a slot, book, reserve stock) as named tools with typed arguments.
 
 ## 1. Build the MCP servers in the app (you)
+Say the transport value at once: `streamable-http` (the value Kariz registers a server with; sse and auto exist). The app serves MCP over HTTP at one path (for example /mcp).
 One small server per area (for example bookings, stock). The model sees each tool's NAME, DESCRIPTION and ARGUMENT NAMES and descriptions, so write them for a model. Return a plain result for an expected refusal (sold out, unknown slot) instead of throwing: the agent can then tell the customer.
 
 .NET first (the official C# SDK, NuGet `ModelContextProtocol.AspNetCore`; Kariz's own server uses version 2.2.0; check names against the installed version):
@@ -27,14 +28,16 @@ app.MapMcp("/mcp");                                              // the path Kar
 [McpServerToolType]
 public class BookingTools(BookingService bookings)
 {
-    [McpServerTool(Name = "check_slots"), Description("Free appointment slots for a date and a service.")]
+    [McpServerTool(Name = "check_slots", ReadOnly = true), Description("Free appointment slots for a date and a service.")]
     public IReadOnlyList<Slot> CheckSlots([Description("yyyy-MM-dd")] string date, [Description("cut, colour or nails")] string service)
         => bookings.FreeSlots(date, service);
 }
 ```
+**Mark the read tools read-only** (the MCP annotation readOnlyHint: `ReadOnly = true` in .NET). Without it Kariz imports every tool as a WRITING tool, so each test call and live test run needs an approval card. Leave it off on tools that book, cancel or reserve (and set `Destructive = true` on one that deletes).
+
 Node: the `@modelcontextprotocol/sdk` package (McpServer with StreamableHTTPServerTransport). Python: the `mcp` package (FastMCP, streamable-http transport). Check current names in their docs.
 
-Kariz speaks streamable-http (sse and auto also exist). **Test without Kariz first** with curl: POST initialize, then tools/list, then one tools/call per tool, with `Content-Type: application/json` and `Accept: application/json, text/event-stream`. Fix the tool list and the error answers before Kariz comes in.
+**Test without Kariz first** with curl: POST initialize, then tools/list, then one tools/call per tool, with `Content-Type: application/json` and `Accept: application/json, text/event-stream`. Fix the tool list and the error answers before Kariz comes in.
 
 ## 2. The URL must be reachable BY KARIZ
 Kariz calls the server from its own side, not from the user's browser. In production: a public https URL; Kariz refuses private, loopback and link-local addresses. On a local Kariz dev stack, localhost is the Kariz pod itself: use the host's bridge address (172.22.0.1 on that stack) and make the app listen on 0.0.0.0. If the first Kariz test fails with a connection or blocked-host error, check this first.
@@ -43,10 +46,10 @@ Kariz calls the server from its own side, not from the user's browser. In produc
 A real app protects the server with an API key header. The user creates the key in their app. In Kariz it lives in a connection of the connector; the user enters the secret in Kariz (a sign-in card), never in this chat. The server's header uses a template, never the secret: `Authorization: Bearer {{auth.apikey.<field>}}` (the helper reads the real auth paths with `connector_auth_profiles`). Per-environment or per-tenant values go in the server's variables and are used as `{{mcp_vars.x}}` in the URL or headers. For a trial without auth, say that a real app needs the header.
 
 ## 4. Register the server in Kariz (a connector helper)
-A connector holds the MCP servers; the agent only uses their tools. Open a connector session (`kariz_session_new`) and ask it to import the server by URL: it quotes the import, raises an approval card ($0 for an MCP server) that the person approves (`stream_quote`, `stream_run_authorize`, `stream_start`, then the import with its diff of servers and tools, which the person confirms), refreshes the server and test-calls one tool. Alternatively the person registers the URL in the connector's MCP tab and the helper refreshes it. Read the result back with `connector_get` and check that the tools are exactly the ones you built. After a change in the app's tools, a refresh shows the drift; the person confirms it.
+A connector holds the MCP servers; the agent only uses their tools. Open a connector session (`kariz_session_new`) and ask it to import the server by URL: it quotes the import, raises an approval card ($0 for an MCP server) that the person approves (`stream_quote`, `stream_run_authorize`, `stream_start`, then the import with its diff of servers and tools, which the person confirms), refreshes the server and test-calls one tool. Do not promise that a second server "joins the same connector" by import: today an import creates a NEW connector. For two servers, either two connectors, or one connector where the person adds the second server in the MCP tab and the helper refreshes it; ask which they want, and do not start the second run while the first import card is open. Alternatively the person registers the URL in the connector's MCP tab and the helper refreshes it. An imported server's URL may read {{app_env.servers.mcp}}/mcp: that only resolves when the connector has environments; with none, the refresh fails (app env unresolved) and the URL must be the literal address. Saving the server list clears the tools of every server in it (today): refresh and apply each server again, and do not say a refresh removed them. Read the result back with `connector_get` and check that the tools are exactly the ones you built. After a change in the app's tools, a refresh shows the drift; the person confirms it.
 
 ## 5. Build the agent (a workflow helper)
-Tell the helper the audience, tone and rules (short answers; never invent a slot or a stock level; say so when a tool fails), and which tools to attach. If customers send photos, ask for a model that can read images (`ai_models` shows which) and a prompt that describes only what is in the photo. It builds an agent with one AI node and the app's tools as steps, checks it and runs mock tests. It does not publish; you tell the user what is verified on mock and what is not.
+Tell the helper the audience, tone and rules (short answers; never invent a slot or a stock level; say so when a tool fails), and which tools to attach. If customers send photos, ask for a model that can read images (`ai_models` shows which; the Kariz API also has GET /api/agents/models, and ?agent=<slug> for the ones an agent allows) and a prompt that describes only what is in the photo. It builds an agent with one AI node and the app's tools as steps, checks it and runs mock tests. Never put test scaffolding into the live prompt: if a test run does not deliver the message the way the real caller will, do not edit the agent's prompt to read the input another way; tell the person and fix the test, not the agent (an edit of the draft also makes every open approval card stale). It does not publish; you tell the user what is verified on mock and what is not.
 
 ## 6. Person-only steps (say them plainly)
 Publishing the agent (a live change), setting its slug, registering or changing an MCP server URL, entering connection secrets, approving cards, creating the runtime key (scope agents:chat, plus tenants:manage for tenants) and the tenants. Name each, say where, and wait; never do or fake one.

@@ -7,7 +7,7 @@ A **card** is a request in the Kariz session that needs a yes/no (for example "s
 
 A **NEEDS YOU** item is a step only a person can do. `kariz_needs(project)` lists them with `kind`, `title`, `why`, `blocks` (what stays verified only on mock until then), `steps` and `where` (the page and field in Kariz). Tell the user one item at a time, in your own words. What to say by kind:
 - `secret`: they create the secret in Kariz at `where` (never in this chat, and you never see the value).
-- `connection`: they connect the connector (sign in) in Kariz; Kariz sees it when it is made.
+- `connection`: they connect the connector (sign in) in Kariz; Kariz sees it when it is made. A connection need that names no tenant is about the user's OWN connection (the same one the tests and runs use), so ask them to connect their own account; a need that names a tenant email is that tenant's.
 - `oauth_app`: they register an app at the provider with the exact redirect URI and scopes in `steps`, then connect it.
 - `approve_publish`: they approve the publish in Kariz. You cannot.
 - `real_send`: they approve or do the real send in Kariz. You cannot.

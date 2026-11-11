@@ -164,3 +164,20 @@ test('the interim collection-test guidance is in the skill (assert on the write 
   // no worker-bug sentence: the fix ships in the same release
   assert.doesNotMatch(roles + report, /never created|interim note|worker bug/i);
 });
+
+test('the skill covers the machine facts of a report: testEdits, testRunIds, partial reports, autopilot assumptions, own-connection needs', () => {
+  const main = fs.readFileSync(path.join(skill, 'SKILL.md'), 'utf8');
+  const ref = fs.readFileSync(path.join(skill, 'references', 'report-and-verify.md'), 'utf8');
+  const cards = fs.readFileSync(path.join(skill, 'references', 'cards-and-needs.md'), 'utf8');
+  for (const text of [main, ref]) {
+    assert.match(text, /machine\.testEdits/);
+    assert.match(text, /assertRemovals/);
+    assert.match(text, /expectationOrMockChanges/);
+  }
+  assert.match(main, /never accept the report while an assertion was removed or loosened/);
+  assert.match(ref, /`done\[\]\.testRunIds`/);
+  assert.match(ref, /closes only the items it says are done/);
+  assert.match(ref, /goes back to doing/);
+  assert.match(ref, /`assumptions\[\]` become assumption rows/);
+  assert.match(cards, /names no tenant is about the user's OWN connection/);
+});

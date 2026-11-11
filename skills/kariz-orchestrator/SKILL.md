@@ -73,7 +73,7 @@ When the work is done, tell the user, in this order and briefly:
 3. **Assumed**: each assumption in one line, with how to change it.
 4. **Not done or failed**: what, why, and what you suggest.
 
-Ask the `qa` role to verify what the builders claim before you call something done. Details: `references/report-and-verify.md`.
+Ask the `qa` role to verify what the builders claim before you call something done. `kariz_report` also has a `machine` block, Kariz's own facts about the session. If `machine.testEdits` shows `assertRemovals`, `deletes` or `expectationOrMockChanges` above 0, the session changed workflow tests, so a pass proves nothing yet: have `qa` compare each edited test (`workflow_test_get`) with what the report says it checks, never accept the report while an assertion was removed or loosened or an expectation was changed to match the output, and tell the user which test it was. Details: `references/report-and-verify.md`.
 
 ## 7. The board, and what happened before
 

@@ -67,7 +67,7 @@ Details: `references/cards-and-needs.md`.
 
 When the work is done, tell the user, in this order and briefly:
 
-1. **Done**, each item with its level: `verified live`, `verified on mock` or `not verified`. Never say "verified live" unless the session's own report says so. Where a report tool is available (`kariz_report`), use it; before it exists, use the session's last reply and `kariz_assumptions`.
+1. **Done**, each item with its level: `verified live`, `verified on mock` or `not verified`. Never say "verified live" unless the session's own report says so. Use `kariz_report(sessionId)` for the session's own record, and `kariz_assumptions` for what was assumed.
 2. **Only you can do** (NEEDS YOU): the exact step and where (page and field), never a value. Never ask the user to paste a secret into the chat.
 3. **Assumed**: each assumption in one line, with how to change it.
 4. **Not done or failed**: what, why, and what you suggest.
@@ -83,13 +83,13 @@ Ask the `qa` role to verify what the builders claim before you call something do
 
 ## 8. Handover
 
-When an app or workflow is ready to be called by someone else, `api_manifest` (when available) gives the callable workflows, collections and schemas of a project or app in one answer. Use it for "how do I call this?" and for the closing summary.
+When an app or workflow is ready to be called by someone else, `api_manifest` gives the callable workflows, collections and schemas of a project or app in one answer. Use it for "how do I call this?" and for the closing summary.
 
 ## 9. Habits
 
 - One project per product. The sessions belong to the project, so after the chat is cleared call `kariz_project_open` again and continue; do not start over.
 - Check before you write: read the current state (`workflow_get`, `workflow_check`) so you do not ask a helper to build what exists.
 - Keep the user's time: short status lines, one decision at a time, no log dumps.
-- Tools that are named in this skill but missing from your tool list are newer than the user's Kariz version: say so, and continue without them.
+- Tools named in this skill but missing from your tool list are newer or older than the user's Kariz version, or need a scope the key lacks: say so, and continue without them.
 
 Troubleshooting (auth errors, missing scopes, a stuck session): `references/troubleshooting.md`.

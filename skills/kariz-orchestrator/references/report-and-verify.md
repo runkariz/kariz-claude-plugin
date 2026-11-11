@@ -7,7 +7,8 @@ Levels (never upgrade one):
 
 Process:
 1. When the builders are done, open a `qa` session and ask it to verify the specific things that were built (names and ids), and to report each with its level.
-2. Where `kariz_report(sessionId)` exists in your tool list, use it for the report (it is the session's own record); otherwise use the last reply and `kariz_assumptions`.
-3. After the user completes NEEDS YOU steps, Kariz re-runs the mock checks live. Read the new result (`kariz_wait` or the session report) and update your summary from mock to live only when Kariz says so.
+2. Use `kariz_report(sessionId)` for the report: the session's fixed record (summary, per-item results with their verification levels, what you must do, assumptions, skipped, open questions) with Kariz's own facts beside it. Spend is only included with `withUsage`, which you use only when the user asks.
+3. After you or a `qa` session checked a report, call `kariz_report_verify(reportId, verdict)` with `accepted` (the board items move from review to done) or `rejected` with a note (they go back to doing). Do not accept a report you did not check.
+4. After the user completes NEEDS YOU steps, Kariz re-runs the mock checks live. Read the new result (`kariz_wait` or the session report) and update your summary from mock to live only when Kariz says so.
 
 Shape of your answer: Done (with levels) / Only you can do / Assumed / Not done. Short lines; no raw output; no secrets, no tenant emails, no row data.

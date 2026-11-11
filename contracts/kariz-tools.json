@@ -41,6 +41,21 @@
       ]
     },
     {
+      "name": "api_manifest",
+      "scope": "mcp:read",
+      "readOnly": true,
+      "params": [
+        {
+          "name": "app",
+          "required": false
+        },
+        {
+          "name": "project",
+          "required": false
+        }
+      ]
+    },
+    {
       "name": "app_list",
       "scope": "mcp:read",
       "readOnly": true,

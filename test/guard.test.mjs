@@ -120,3 +120,27 @@ test('the connector role text gives the import path and what to do without a spe
   assert.match(ref, /ask them for the URL/);
   assert.match(ref, /not available here/);
 });
+
+test('needs, board and verification text match the final Core behaviour (dogfood fixes)', () => {
+  const main = fs.readFileSync(path.join(skill, 'SKILL.md'), 'utf8');
+  const cards = fs.readFileSync(path.join(skill, 'references', 'cards-and-needs.md'), 'utf8');
+  for (const text of [main, cards]) {
+    assert.match(text, /need_not_met/);
+    assert.match(text, /need_not_checkable/);
+    assert.match(text, /only Kariz's own check closes/);
+    assert.match(text, /completedBy` claude/);
+  }
+  // the board: a helper takes an unowned todo item by moving it to doing when the roleHint matches; the person's Claude sets roleHint
+  assert.match(main, /moving it to doing/);
+  assert.match(main, /`canTake`/);
+  assert.match(main, /set a `roleHint` on every item/);
+  // QA verifies the others' reports with verifies entries
+  assert.match(main, /lastReportId/);
+  assert.match(main, /`report_get`/);
+  assert.match(main, /verifies/);
+  // the assumption sources are autopilot | question; the retired value must not appear
+  assert.match(cards, /`autopilot` \(the session took the choice/);
+  assert.match(cards, /`question`/);
+  assert.doesNotMatch(main + cards, /source[^.\n]{0,40}\bmodel\b/i);
+  assert.doesNotMatch(main + cards, /only to tell Kariz about a step it cannot see/);
+});

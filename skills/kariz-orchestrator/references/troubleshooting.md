@@ -1,6 +1,6 @@
 # Troubleshooting
 
-- **A Kariz tool is missing**: the key or connector lacks a scope. `mcp:read` shows the read tools, `mcp:helper` the `kariz_*` tools, `mcp:data` (when offered) the tools that read rows and run data. Ask the user to create a key with the scope in Kariz (API keys) or reconnect the connector.
+- **A Kariz tool is missing**: the key or connector lacks a scope. `mcp:read` shows the read tools, `mcp:helper` the `kariz_*` tools, `mcp:data` the tools that read rows and run data (an admin creates that key; if its owner stops being an admin the data tools disappear). Ask the user to create a key with the scope in Kariz (API keys) or reconnect the connector.
 - **`insufficient_scope`** or **`tool_not_available`**: same cause; do not try another tool to get the same result.
 - **401 or "invalid token"**: the key is wrong, revoked or expired. Ask the user to check it in Kariz. Never ask them to paste the key into the chat.
 - **`card_human_only`**: not yours to answer; see cards-and-needs.

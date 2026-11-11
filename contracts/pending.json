@@ -1,4 +1,13 @@
 {
-  "comment": "Tool names the skill may mention before they are in kariz-tools.json (merged in Kariz Core later). The guard fails when a name here appears in kariz-tools.json: remove it then.",
-  "tools": []
+  "comment": "Tool names the skill may mention before they are in kariz-tools.json. The Tier-2 data tools (scope mcp:data) are in Core's McpExternalToolPolicy.Tier2 but the Core snapshot test does not export them yet (proposed follow-up in Core); remove them here when it does. The guard fails when a name here appears in kariz-tools.json.",
+  "tools": [
+    "collection_query",
+    "collection_describe",
+    "collection_rows",
+    "run_logs",
+    "workflow_context_get",
+    "workflow_runs",
+    "workflow_test_results",
+    "tenant_list"
+  ]
 }

@@ -39,7 +39,7 @@ If a tool you need is missing, the key or connector lacks a scope: `mcp:read` fo
 | `qa` | verify what the others built (tests, mocks, live checks) |
 | `app:<name>` | build an app or page |
 
-Never ask a role to do another role's job. Give each message the outcome, the facts you already know (ids, names), and what "done" means. Keep one question per message when you can. Details: `references/roles-and-modes.md`.
+Each role can call only its own tools, and the live side, real sends, secrets, spend and deletes stay with the person. Never ask a role to do another role's job. A session is the person's own chat in Kariz: they can open it and take over. Give each message the outcome, the facts you already know (ids, names), and what "done" means; one question per message when you can. Details, and how to pause, resume or close sessions (the workspace has a limit on open ones): `references/roles-and-modes.md`.
 
 ## 4. The wait loop (the part everyone gets wrong)
 
@@ -58,7 +58,8 @@ Details and examples: `references/wait-loop.md`.
 - `awaiting_cards`: call `kariz_cards(sessionId)`. Answer with `kariz_card_answer` **only** the cards that say `claudeMayAnswer: true` and that the user's instruction covers. Everything else (sign-ins, publish or release, secrets, deleting data, spending, real sends, who may sign in) is the **user's**: tell them which card, where to find it in Kariz, and why. Never try another way around it.
 - `awaiting_question`: the helper asked the **user** something. Relay the question as it is. Do not answer it yourself.
 - **Autopilot** is the default for sessions you open: Kariz approves what the role may approve, picks the safe default for questions (recorded as an assumption, with how to change it), and puts what only a person can do on the NEEDS YOU list. A hard stop shows as `state: stopped` with a reason.
-- Read the list with `kariz_needs(project)` and the assumptions with `kariz_assumptions(sessionId)`. When the user says a step is done, call `kariz_needs_complete(needId)`; Kariz re-checks it and re-runs the mock-only checks live by itself (`kariz_reverify` asks again).
+- Read the list with `kariz_needs(project)` and the assumptions with `kariz_assumptions(sessionId)`. Tell the user each item as a short list: what to do (`steps`), where in Kariz (`where`, the page and field), why, and what stays `verified_on_mock` until they do it (`blocks`). Never ask for or repeat a secret value.
+- Kariz looks at the real state itself: a secret that now exists, a connection that is now made, a workflow that is now live close their items, and the session then re-runs its mock checks live by itself. After the user says they did it, call `kariz_needs` (or `kariz_wait`) and show what closed. Use `kariz_needs_complete(needId)` only to tell Kariz about a step it cannot see. Approving a publish or a real send is never ticked off by you: the person does it in Kariz (`need_human_only`). `kariz_reverify(sessionId or needId)` asks the session to re-run live checks again; follow it with `kariz_wait`.
 - If the user wants to approve every card themselves, open the session with `mode: "ask"`; `mode: "strict"` means you may not answer cards at all.
 
 Details: `references/cards-and-needs.md`.
@@ -67,25 +68,34 @@ Details: `references/cards-and-needs.md`.
 
 When the work is done, tell the user, in this order and briefly:
 
-1. **Done**, each item with its level: `verified live`, `verified on mock` or `not verified`. Never say "verified live" unless the session's own report says so. Use `kariz_report(sessionId)` for the session's own record, and `kariz_assumptions` for what was assumed.
+1. **Done**, each item with its level: `verified_live`, `verified_on_mock` or `not_verified`. Never say "verified live" unless the session's own report says so. Use `kariz_report(sessionId)` for the session's own record, and `kariz_assumptions` for what was assumed.
 2. **Only you can do** (NEEDS YOU): the exact step and where (page and field), never a value. Never ask the user to paste a secret into the chat.
 3. **Assumed**: each assumption in one line, with how to change it.
 4. **Not done or failed**: what, why, and what you suggest.
 
 Ask the `qa` role to verify what the builders claim before you call something done. Details: `references/report-and-verify.md`.
 
-## 7. Spend and privacy
+## 7. The board, and what happened before
+
+- `kariz_board_get(project)` is the project's board: items by status (todo, doing, blocked, review, done, dropped), each with its owner session, the ids it produced and its version. Read it first when you continue work. Put the coord's plan on it with `kariz_board_update` (`add` with a `roleHint`, then `assign`, `move`, `update`, `drop`); pass `expectedVersion` from what you read, and re-read when the answer is `board_item_changed`. A session's item becomes done when its report is verified (`kariz_report_verify`); setting `done` yourself is allowed, but only for work you checked.
+- To understand past work, go from short to long: `kariz_session_get` (the summary card Kariz builds from its own records), then `kariz_report`, then `kariz_session_history` (what the session changed, from the append-only ledger), and `kariz_session_find` for "who made this change" (by commit sha, entity `type:id@version`, execution id or text). `kariz_session_transcript` is the last resort: it is redacted, and you read it only for a detail.
+
+## 8. Reading rows and run data (only with the `mcp:data` scope)
+
+If the key has `mcp:data` (an admin creates it), extra read tools exist: `collection_query`, `collection_describe`, `collection_rows`, `run_logs`, `workflow_context_get`, `workflow_runs`, `workflow_test_results`, `tenant_list` and a few more. Use them only when the user asks you to look at data or to debug a run, and say once that what you read leaves Kariz through this chat to Anthropic. Answers are scrubbed and capped (watch for `truncated`); do not copy rows into the report, code or tests. If these tools are missing, the key has no `mcp:data` or its owner is no longer an admin: tell the user, and do not ask a helper session to fetch rows for you as a way around it.
+
+## 9. Spend and privacy
 
 - Helper work is billed by **Kariz** (the workspace's Kariz credits), not by the Claude plan. Say this once per session before the first `kariz_ask`.
 - Use `kariz_usage` **only when the user asks** what something cost, and report it as Kariz's cost, separate from your own usage. Never add it to events or progress lines.
 - Do not put secrets, keys, tokens, tenant emails or row data into the chat. If a tool result contains one, do not repeat it.
 - What you read from Kariz is sent to Anthropic as part of this chat. The user can disconnect the connection any time.
 
-## 8. Handover
+## 10. Handover
 
 When an app or workflow is ready to be called by someone else, `api_manifest` gives the callable workflows, collections and schemas of a project or app in one answer. Use it for "how do I call this?" and for the closing summary.
 
-## 9. Habits
+## 11. Habits
 
 - One project per product. The sessions belong to the project, so after the chat is cleared call `kariz_project_open` again and continue; do not start over.
 - Check before you write: read the current state (`workflow_get`, `workflow_check`) so you do not ask a helper to build what exists.

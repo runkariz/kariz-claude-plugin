@@ -1,6 +1,21 @@
 {
   "comment": "Words with an underscore that the skill may write in backticks and that are NOT tool names (states, error codes, field names). Anything else with an underscore in backticks must be a tool in kariz-tools.json or pending.json.",
   "words": [
-    "awaiting_cards", "awaiting_question", "card_human_only", "strict_mode", "insufficient_scope", "tool_not_available", "claude_mcp", "kzk_"
+    "approve_publish",
+    "awaiting_cards",
+    "awaiting_question",
+    "board_item_changed",
+    "card_human_only",
+    "claude_mcp",
+    "insufficient_scope",
+    "kzk_",
+    "need_human_only",
+    "not_verified",
+    "oauth_app",
+    "real_send",
+    "strict_mode",
+    "tool_not_available",
+    "verified_live",
+    "verified_on_mock"
   ]
 }

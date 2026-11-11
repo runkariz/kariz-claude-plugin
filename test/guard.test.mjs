@@ -190,3 +190,33 @@ test('a verified_on_mock claim counts only with a passing test run, like a verif
   assert.match(ref, /A mock claim with no run id, or with only failing runs, verified nothing/);
   assert.match(ref, /one row per choice, however the report words it/);
 });
+
+test('the own-app reference answers "I want a Kariz agent on my app, how do I set it up?" (salon trial checks G1-G12)', () => {
+  const main = fs.readFileSync(path.join(skill, 'SKILL.md'), 'utf8');
+  const ref = fs.readFileSync(path.join(skill, 'references', 'own-app-agent.md'), 'utf8');
+  assert.match(main, /references\/own-app-agent\.md/);
+  // MCP servers in the developer's app, .NET first, then one line each for Node and Python; the transport
+  for (const s of ['ModelContextProtocol.AspNetCore', 'AddMcpServer()', 'WithHttpTransport', '[McpServerToolType]', '[McpServerTool', 'MapMcp(', '@modelcontextprotocol/sdk', 'FastMCP', 'streamable-http']) assert.ok(ref.includes(s), s);
+  assert.ok(ref.indexOf('ModelContextProtocol.AspNetCore') < ref.indexOf('@modelcontextprotocol/sdk'));
+  // reachable by Kariz, not by the browser; the private-address rule
+  assert.match(ref, /reachable BY KARIZ/);
+  assert.match(ref, /not from the user's browser/);
+  assert.match(ref, /private, loopback and link-local/);
+  // auth: a header template, the secret entered in Kariz and never in the chat
+  assert.ok(ref.includes('{{auth.apikey.<field>}}') && ref.includes('{{mcp_vars.x}}'));
+  assert.match(ref, /never in this chat/);
+  assert.match(ref, /Never ask the user to paste a key or a secret/);
+  // the split of work and the person-only steps
+  assert.match(ref, /Only a person/);
+  for (const s of ['Publishing the agent', 'setting its slug', 'registering or changing an MCP server URL', 'entering connection secrets', 'runtime key', 'tenants']) assert.ok(ref.includes(s), s);
+  assert.match(ref, /never do or fake one/);
+  // registering: import by URL with approval cards, or the connector's MCP tab
+  for (const s of ['stream_quote', 'stream_run_authorize', 'stream_start', "connector's MCP tab", 'connector_get']) assert.ok(ref.includes(s), s);
+  // vision model, and the whole call surface
+  assert.ok(ref.includes('ai_models'));
+  for (const s of ['/partner/v1/apps/{appId}/agents/{slug}/messages', 'agents:chat', 'tenants:manage', 'X-Kariz-Tenant', '"memory": "off"', 'conversationKey', 'metadata', 'images',
+    'text/event-stream', 'message.delta', 'message.reset', 'Last-Event-ID', 'X-Kariz-Signature', 'X-Kariz-Timestamp', 'X-Kariz-Delivery', 'callbackUrl']) assert.ok(ref.includes(s), s);
+  // honesty: nothing invented, no literal credential
+  assert.match(ref, /Do not invent/);
+  assert.doesNotMatch(ref, /Bearer [A-Za-z0-9_-]{20,}/);
+});

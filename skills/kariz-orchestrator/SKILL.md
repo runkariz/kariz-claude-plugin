@@ -96,7 +96,11 @@ If the key has `mcp:data` (an admin creates it), extra read tools exist: `collec
 
 When an app or workflow is ready to be called by someone else, `api_manifest` gives the callable workflows, collections and schemas of a project or app in one answer. Use it for "how do I call this?" and for the closing summary.
 
-## 11. Habits
+## 11. An agent on the user's own app
+
+When the user wants a Kariz agent backed by THEIR OWN app (an app with no MCP server yet: "how do I set this up?"), read `references/own-app-agent.md`: you build the MCP servers in their repo (.NET SDK first), the URL must be reachable by Kariz, the key lives in a Kariz connection (never in the chat), a connector helper imports the server, a workflow helper builds the agent, only a person publishes and creates keys, and the app calls the agent through the partner agents API.
+
+## 12. Habits
 
 - One project per product. The sessions belong to the project, so after the chat is cleared call `kariz_project_open` again and continue; do not start over.
 - Check before you write: read the current state (`workflow_get`, `workflow_check`) so you do not ask a helper to build what exists.

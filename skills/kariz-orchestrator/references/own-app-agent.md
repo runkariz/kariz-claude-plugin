@@ -1,0 +1,60 @@
+# An agent backed by the developer's OWN app
+
+Use this when the user says "I want a Kariz agent for my app / backend", "how do I set this up", or "how do I give the agent my own tools", and their app has no MCP server yet. It is the whole picture; the Kariz side is done by helpers, the app side is done by YOU in the user's repository (you can read and edit their code; Kariz cannot).
+
+**Honesty.** Do not invent a package name, a tool name, a route or a flag. Say what you are unsure of (library versions, method names) and check it against the version the user installs. Do not say something works until a test result in this chat shows it. Never ask the user to paste a key or a secret into the chat, never print one, never write one into a file that is committed.
+
+## Who does what
+| Who | What |
+|---|---|
+| You (in the user's repo) | Build the MCP servers in their app, test them with curl, show how the app will call the agent |
+| A Kariz helper (connector role, then workflow role) | Import the server by URL, test a tool, build the agent (AI node, vision model if photos, the app's tools as steps, prompt), check it and run mock tests |
+| Only a person | Register or change an MCP server URL, enter connection secrets (sign-in cards), approve cards, publish the agent, set its slug, create the runtime key and tenants |
+Say this split to the user at the start, then go step by step. REST endpoints in a Kariz connector are an alternative when the app already has an API with docs; MCP is the better fit when the agent should call the app's own business operations (check a slot, book, reserve stock) as named tools with typed arguments.
+
+## 1. Build the MCP servers in the app (you)
+One small server per area (for example bookings, stock). The model sees each tool's NAME, DESCRIPTION and ARGUMENT NAMES and descriptions, so write them for a model. Return a plain result for an expected refusal (sold out, unknown slot) instead of throwing: the agent can then tell the customer.
+
+.NET first (the official C# SDK, NuGet `ModelContextProtocol.AspNetCore`; Kariz's own server uses version 2.2.0; check names against the installed version):
+```csharp
+builder.Services.AddSingleton<BookingService>();                 // the app's existing service
+builder.Services.AddMcpServer()
+    .WithHttpTransport(o => o.Stateless = true)                  // streamable HTTP
+    .WithTools<BookingTools>();
+var app = builder.Build();
+app.MapMcp("/mcp");                                              // the path Kariz will call
+
+[McpServerToolType]
+public class BookingTools(BookingService bookings)
+{
+    [McpServerTool(Name = "check_slots"), Description("Free appointment slots for a date and a service.")]
+    public IReadOnlyList<Slot> CheckSlots([Description("yyyy-MM-dd")] string date, [Description("cut, colour or nails")] string service)
+        => bookings.FreeSlots(date, service);
+}
+```
+Node: the `@modelcontextprotocol/sdk` package (McpServer with StreamableHTTPServerTransport). Python: the `mcp` package (FastMCP, streamable-http transport). Check current names in their docs.
+
+Kariz speaks streamable-http (sse and auto also exist). **Test without Kariz first** with curl: POST initialize, then tools/list, then one tools/call per tool, with `Content-Type: application/json` and `Accept: application/json, text/event-stream`. Fix the tool list and the error answers before Kariz comes in.
+
+## 2. The URL must be reachable BY KARIZ
+Kariz calls the server from its own side, not from the user's browser. In production: a public https URL; Kariz refuses private, loopback and link-local addresses. On a local Kariz dev stack, localhost is the Kariz pod itself: use the host's bridge address (172.22.0.1 on that stack) and make the app listen on 0.0.0.0. If the first Kariz test fails with a connection or blocked-host error, check this first.
+
+## 3. Authentication
+A real app protects the server with an API key header. The user creates the key in their app. In Kariz it lives in a connection of the connector; the user enters the secret in Kariz (a sign-in card), never in this chat. The server's header uses a template, never the secret: `Authorization: Bearer {{auth.apikey.<field>}}` (the helper reads the real auth paths with `connector_auth_profiles`). Per-environment or per-tenant values go in the server's variables and are used as `{{mcp_vars.x}}` in the URL or headers. For a trial without auth, say that a real app needs the header.
+
+## 4. Register the server in Kariz (a connector helper)
+A connector holds the MCP servers; the agent only uses their tools. Open a connector session (`kariz_session_new`) and ask it to import the server by URL: it quotes the import, raises an approval card ($0 for an MCP server) that the person approves (`stream_quote`, `stream_run_authorize`, `stream_start`, then the import with its diff of servers and tools, which the person confirms), refreshes the server and test-calls one tool. Alternatively the person registers the URL in the connector's MCP tab and the helper refreshes it. Read the result back with `connector_get` and check that the tools are exactly the ones you built. After a change in the app's tools, a refresh shows the drift; the person confirms it.
+
+## 5. Build the agent (a workflow helper)
+Tell the helper the audience, tone and rules (short answers; never invent a slot or a stock level; say so when a tool fails), and which tools to attach. If customers send photos, ask for a model that can read images (`ai_models` shows which) and a prompt that describes only what is in the photo. It builds an agent with one AI node and the app's tools as steps, checks it and runs mock tests. It does not publish; you tell the user what is verified on mock and what is not.
+
+## 6. Person-only steps (say them plainly)
+Publishing the agent (a live change), setting its slug, registering or changing an MCP server URL, entering connection secrets, approving cards, creating the runtime key (scope agents:chat, plus tenants:manage for tenants) and the tenants. Name each, say where, and wait; never do or fake one.
+
+## 7. How the user's app calls the finished agent (you can write this code)
+With the runtime key (kept in the app's secret store, never in the repository): `POST /partner/v1/apps/{appId}/agents/{slug}/messages`, header `Authorization: Bearer <runtime key>`. A customer is a tenant: the header `X-Kariz-Tenant: <the app's own id for the customer>` (never a body field). Body: `message`, `wait` (seconds; if not ready, poll the run).
+- Memory off (`"memory": "off"`): a stateless call, nothing stored, no conversation id (the agent must allow it). Or memory on with a `conversationKey` (the app's own id; the same key is the same conversation) and `metadata` (a small flat object, no secrets).
+- `images`: `[{base64, name}]` or `[{url}]` (a vision model is needed).
+- Live text: `Accept: text/event-stream`. Events: turn.started, tool.started / tool.completed (names only, never arguments), message.delta (live text chunks; when a message.reset arrives for a round, drop that round's chunks), message (the whole answer), usage, turn.completed. Reconnect with `Last-Event-ID`.
+- Webhooks: register `POST .../agents/{slug}/webhooks {name, url}` (https): the secret is shown once. Each delivery carries `X-Kariz-Signature: sha256=<hex HMAC-SHA256 of timestamp + "." + body, key = the secret>`, `X-Kariz-Timestamp` (reject old ones) and `X-Kariz-Delivery` (drop repeats). Pass `callbackUrl` (a registered URL) on a message to have its events delivered there; deliveries never carry message.delta or tool arguments.
+`api_manifest` gives the real routes and sample calls of the user's app: use it rather than guessing.

@@ -24,6 +24,7 @@
     "stream_wait",
     "strict_mode",
     "tool_not_available",
+    "upserted_count",
     "verified_live",
     "verified_on_mock"
   ]

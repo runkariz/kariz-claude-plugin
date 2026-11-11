@@ -152,3 +152,14 @@ test('the skill says verification and effective are the same trusted level and c
   assert.match(ref, /`verification` and `effective` \(the same value/);
   assert.doesNotMatch(main + ref, /`claimed`\/`verification`/);
 });
+
+test('the interim collection-test guidance is in the skill (assert on the write step\'s own output, never read test data back, zero rows proves nothing)', () => {
+  const roles = fs.readFileSync(path.join(skill, 'references', 'roles-and-modes.md'), 'utf8');
+  const report = fs.readFileSync(path.join(skill, 'references', 'report-and-verify.md'), 'utf8');
+  assert.match(roles, /write step's OWN output/);
+  assert.match(roles, /throwaway place/);
+  assert.match(roles, /returns 0 rows when the collection table was never created/);
+  assert.match(roles, /do not ask for a read-back step just to prove a write/);
+  assert.match(report, /returned zero rows proves nothing/);
+  assert.match(roles, /interim note/);
+});

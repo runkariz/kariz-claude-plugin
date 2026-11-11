@@ -1,7 +1,7 @@
 # The final report and verification
 
 Levels (never upgrade one). Always show the EFFECTIVE level, never the claimed one:
-- Where it comes from: each done item of `kariz_report` has `verification` and `effective` (the same value: the level Kariz stands behind), plus `claimed` (what the session wrote) and `backedByLedger` (whether Kariz recorded a live run or endpoint test of that session behind it). `verified_live` is effective only when `backedByLedger` is true; if it is false, `verificationUnbacked` is true and `effective` is `not_verified`.
+- Where it comes from: each done item of `kariz_report` has `verification` and `effective` (the same value: the level Kariz stands behind), plus `claimed` (what the session wrote) and `backedByLedger` (whether Kariz recorded a live run or endpoint test of that session behind it). `verified_live` is effective only when `backedByLedger` is true, and `verified_on_mock` only when the item's `testRunIds` hold a passing run (a run with nothing failing, or an endpoint test that went out); otherwise `verificationUnbacked` is true and `effective` is `not_verified`. A mock claim with no run id, or with only failing runs, verified nothing.
 - In tables and lists: one column, the effective level. A claimed level appears only in a footnote, and only when it differs.
 - Wrong: a table row "verified_live" with a note "(not backed)" underneath. Right: the row says `not_verified`, and the footnote says what the session claimed.
 
@@ -23,4 +23,4 @@ More about the report:
 - `done[].testRunIds` lists the test runs behind an item. Quote them as the evidence ("5 of 5 passed, run 3f2a"); an item with a pass claim and no run id is a claim only.
 - `machine.testEdits` is `{count, assertRemovals, deletes, expectationOrMockChanges}`: what the session changed in workflow tests. Above 0 in the last three means a pass can be a pass the session made easier: compare the edited tests before accepting, and reject the report (with the test named) if an assertion was removed or loosened, a test was deleted, or an expectation or mock was changed to match the output.
 - Accepting a report (`kariz_report_verify`) closes only the items it says are done. An item the report calls partial goes back to doing: the rest of the work is still the session's.
-- An autopilot session's report `assumptions[]` become assumption rows, so `kariz_assumptions` shows them too.
+- An autopilot session's report `assumptions[]` become assumption rows, so `kariz_assumptions` shows them too: one row per choice, however the report words it (the same choice written twice is one row).

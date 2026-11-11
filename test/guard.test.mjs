@@ -181,3 +181,12 @@ test('the skill covers the machine facts of a report: testEdits, testRunIds, par
   assert.match(ref, /`assumptions\[\]` become assumption rows/);
   assert.match(cards, /names no tenant is about the user's OWN connection/);
 });
+
+test('a verified_on_mock claim counts only with a passing test run, like a verified_live claim needs the ledger; assumptions are one row per choice', () => {
+  const main = fs.readFileSync(path.join(skill, 'SKILL.md'), 'utf8');
+  const ref = fs.readFileSync(path.join(skill, 'references', 'report-and-verify.md'), 'utf8');
+  assert.match(main, /`verified_on_mock` counts only when its `testRunIds` hold a PASSING test run/);
+  assert.match(ref, /`verified_on_mock` only when the item's `testRunIds` hold a passing run/);
+  assert.match(ref, /A mock claim with no run id, or with only failing runs, verified nothing/);
+  assert.match(ref, /one row per choice, however the report words it/);
+});

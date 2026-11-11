@@ -90,3 +90,24 @@ test('the ZIP has the folder at the root, the right files, and unpacks with a re
   const again = buildSkillZip(root, fs.mkdtempSync(path.join(os.tmpdir(), 'kariz-zip-')));
   assert.ok(buf.equals(fs.readFileSync(again)));
 });
+
+test('the skill teaches the EFFECTIVE verification level: effective in tables, claimed only in a footnote, unbacked claims shown as not_verified', () => {
+  const main = fs.readFileSync(path.join(skill, 'SKILL.md'), 'utf8');
+  const ref = fs.readFileSync(path.join(skill, 'references', 'report-and-verify.md'), 'utf8');
+  for (const text of [main, ref]) {
+    assert.match(text, /`effective`/);
+    assert.match(text, /verificationUnbacked/);
+    assert.match(text, /footnote/);
+  }
+  assert.match(ref, /backedByLedger/);
+  assert.match(main, /shows only `effective`/);
+  assert.match(main, /`qa` session saying/);
+  // the old wording must not come back
+  assert.doesNotMatch(main, /unless the session's own report says so/);
+});
+
+test('the reference names the four report fields it relies on (the names Core\'s SessionReportService writes into done[]: effective, claimed, backedByLedger, verificationUnbacked)', () => {
+  // this only pins the skill text; the Core side has to keep these names (checked by hand against SessionReportService at dce10199)
+  const ref = fs.readFileSync(path.join(skill, 'references', 'report-and-verify.md'), 'utf8');
+  for (const field of ['effective', 'claimed', 'backedByLedger', 'verificationUnbacked']) assert.ok(ref.includes(field), field);
+});

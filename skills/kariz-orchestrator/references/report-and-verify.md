@@ -1,6 +1,10 @@
 # The final report and verification
 
-Levels (never upgrade one):
+Levels (never upgrade one). Always show the EFFECTIVE level, never the claimed one:
+- Where it comes from: each done item of `kariz_report` has `effective`, plus `claimed` (what the session wrote) and `backedByLedger` (whether Kariz recorded a live run or endpoint test of that session behind it). `verified_live` is effective only when `backedByLedger` is true; if it is false, `verificationUnbacked` is true and `effective` is `not_verified`.
+- In tables and lists: one column, the effective level. A claimed level appears only in a footnote, and only when it differs.
+- Wrong: a table row "verified_live" with a note "(not backed)" underneath. Right: the row says `not_verified`, and the footnote says what the session claimed.
+
 - `verified live`: checked against the real service with a real connection.
 - `verified on mock`: checked with test data or a mocked response only. Say what is left to check live and what the user must do for that (a NEEDS YOU item).
 - `not verified`: built but not checked.

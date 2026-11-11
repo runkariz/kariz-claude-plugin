@@ -39,3 +39,14 @@ test('the setup docs use the real marketplace', () => {
   assert.match(read('docs/setup-claude-code.md'), /claude plugin marketplace add runkariz\/kariz-claude-plugin/);
   assert.match(read('docs/setup-claude-web.md'), /claude_mcp/);
 });
+
+test('CI scans for secrets with the free gitleaks CLI: pinned release, checksum verified, full history (the paid action is not used)', () => {
+  const ci = read('.github/workflows/ci.yml');
+  assert.ok(!/gitleaks\/gitleaks-action/.test(ci));
+  assert.match(ci, /GITLEAKS_VERSION: 8\.\d+\.\d+/);
+  assert.match(ci, /GITLEAKS_SHA256: [0-9a-f]{64}/);
+  assert.match(ci, /sha256sum --check --strict/);
+  assert.match(ci, /gitleaks" detect --source \. --redact --no-banner/);
+  assert.match(ci, /fetch-depth: 0/);
+  assert.match(ci, /plugin validate \. --strict/);
+});

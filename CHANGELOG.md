@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.1.0 (unreleased)
+- Plugin scenario T7: `kariz_needs_dismiss` (close an obsolete NEEDS YOU item; decisions stay the person's) in the tool snapshot and in cards-and-needs.md; own-app-agent.md: a booking, payment or cancellation tool needs a yes (a confirm turn or the node's approval).
 - Tool snapshot regenerated from Core release 2026-11f c2 (`workflow_node_guide`: `types` is optional). own-app-agent.md mirrors Core skill kariz-own-app-agent 1.2.0: tools are shaped from the app's real API (OpenAPI/routes, the same argument names) and the MCP URL is the app's own endpoint, never a guessed or REST port.
 - own-app-agent.md after the salon trial: read tools marked ReadOnly (else every tool imports as writing), the transport value first, the models list, no "joins the same connector" promise (an import creates a new connector; a literal URL without environments; a saved list clears tools), no test scaffolding in the live prompt.
 - New reference `own-app-agent.md` (section 11 of the skill): a developer whose own app has no MCP server asks how to set up a Kariz agent on it. Build the MCP servers in their repo (.NET SDK first), URL reachable by Kariz, key kept in a Kariz connection, import by a connector helper, the agent built by a workflow helper, person-only steps, and how the app calls the agent (memory off, conversation key, metadata, images, SSE with message.reset, webhook HMAC). Mirrors the Core skill kariz-own-app-agent.

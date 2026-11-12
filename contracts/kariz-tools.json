@@ -1361,6 +1361,17 @@
       ]
     },
     {
+      "name": "kariz_needs_dismiss",
+      "scope": "mcp:helper",
+      "readOnly": false,
+      "params": [
+        {
+          "name": "needId",
+          "required": true
+        }
+      ]
+    },
+    {
       "name": "kariz_project_list",
       "scope": "mcp:helper",
       "readOnly": false,

@@ -221,6 +221,13 @@ test('the own-app reference answers "I want a Kariz agent on my app, how do I se
   assert.doesNotMatch(ref, /Bearer [A-Za-z0-9_-]{20,}/);
 });
 
+test('needs can be dismissed and a booking tool needs a yes (plugin scenario T7 D and E)', () => {
+  const needs = fs.readFileSync(path.join(skill, 'references', 'cards-and-needs.md'), 'utf8');
+  for (const s of ['kariz_needs_dismiss(needId)', 'need_human_only', 'never dismiss an item that is still open work']) assert.ok(needs.includes(s), s);
+  const ref = fs.readFileSync(path.join(skill, 'references', 'own-app-agent.md'), 'utf8');
+  for (const s of ['A tool that books, pays or cancels for a customer needs a yes before it runs', 'an explicit confirm turn in the prompt', '`approval.approvers` listed', 'is not a confirmation unless the user decided it should be']) assert.ok(ref.includes(s), s);
+});
+
 test('the own-app reference shapes tools from the app\'s real API and takes the MCP URL from the app (builder autonomy item 5, Core own-app skill 1.2.0)', () => {
   const ref = fs.readFileSync(path.join(skill, 'references', 'own-app-agent.md'), 'utf8');
   for (const s of ['Shape the tools from the app\'s REAL API, never from a guess', 'swagger.json', 'openapi.json', 'route and controller files', 'do not invent signatures',

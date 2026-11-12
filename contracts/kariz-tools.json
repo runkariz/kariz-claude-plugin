@@ -644,7 +644,7 @@
       "params": [
         {
           "name": "types",
-          "required": true
+          "required": false
         },
         {
           "name": "fields",

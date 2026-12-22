@@ -66,7 +66,7 @@ test('every kariz_ tool in the snapshot has a side and the read ones are read-on
 
 test('the ZIP has the folder at the root, the right files, and unpacks with a real unzip', () => {
   const out = buildSkillZip(root, fs.mkdtempSync(path.join(os.tmpdir(), 'kariz-zip-')));
-  assert.match(path.basename(out), /^kariz-orchestrator-0\.1\.0\.zip$/);
+  assert.match(path.basename(out), /^kariz-orchestrator-0\.2\.0\.zip$/);
   assert.ok(fs.statSync(out).size < 200 * 1024);
   const buf = fs.readFileSync(out);
   // read the central directory ourselves
@@ -106,8 +106,8 @@ test('the skill teaches the EFFECTIVE verification level: effective in tables, c
   assert.doesNotMatch(main, /unless the session's own report says so/);
 });
 
-test('the reference names the four report fields it relies on (the names Core\'s SessionReportService writes into done[]: effective, claimed, backedByLedger, verificationUnbacked)', () => {
-  // this only pins the skill text; the Core side has to keep these names (checked by hand against SessionReportService at dce10199)
+test('the reference names the four report fields it relies on (the names the session report writes into done[]: effective, claimed, backedByLedger, verificationUnbacked)', () => {
+  // this only pins the skill text; the Core side has to keep these names
   const ref = fs.readFileSync(path.join(skill, 'references', 'report-and-verify.md'), 'utf8');
   for (const field of ['effective', 'claimed', 'backedByLedger', 'verificationUnbacked']) assert.ok(ref.includes(field), field);
 });
@@ -191,7 +191,7 @@ test('a verified_on_mock claim counts only with a passing test run, like a verif
   assert.match(ref, /one row per choice, however the report words it/);
 });
 
-test('the own-app reference answers "I want a Kariz agent on my app, how do I set it up?" (salon trial checks G1-G12)', () => {
+test('the own-app reference answers "I want a Kariz agent on my app, how do I set it up?', () => {
   const main = fs.readFileSync(path.join(skill, 'SKILL.md'), 'utf8');
   const ref = fs.readFileSync(path.join(skill, 'references', 'own-app-agent.md'), 'utf8');
   assert.match(main, /references\/own-app-agent\.md/);
@@ -203,7 +203,18 @@ test('the own-app reference answers "I want a Kariz agent on my app, how do I se
   assert.match(ref, /not from the user's browser/);
   assert.match(ref, /private, loopback and link-local/);
   // auth: a header template, the secret entered in Kariz and never in the chat
-  assert.ok(ref.includes('{{auth.apikey.<field>}}') && ref.includes('{{mcp_vars.x}}'));
+  assert.ok(ref.includes('{{auth.apikey.<field>}}') && ref.includes('{{app_env.vars.<name>}}') && ref.includes('{{mcp_vars.<name>}}') && ref.includes('{{env_vars.<name>}}'));
+  // which customer: the tenant's connection written by the backend (never a server variable, never {{tenant.id}}), and what is not supported
+  assert.ok(ref.includes('PUT /partner/v1/apps/{appId}/me/connections/{connector}'));
+  assert.match(ref, /the same for every customer/);
+  assert.match(ref, /the WORKFLOW's own configuration/);
+  assert.match(ref, /secrets and ids go in `credentials`/);
+  assert.match(ref, /non-secret settings go in `values`/);
+  assert.match(ref, /there is no `\{\{tenant\.id\}\}`/);
+  assert.match(ref, /A customer without a connection is refused and nothing is sent/);
+  assert.match(ref, /OAuth sign-in or dynamic client registration towards an outside MCP server/);
+  assert.match(ref, /A reply format is set with the AI step's `responseExpectedJsonSchema` \(Kariz asks the model once more, then fails the step\); check the agent's AI step before saying so\./);
+  assert.doesNotMatch(ref, /a fixed reply format that Kariz enforces/);
   assert.match(ref, /never in this chat/);
   assert.match(ref, /Never ask the user to paste a key or a secret/);
   // the split of work and the person-only steps
@@ -214,14 +225,17 @@ test('the own-app reference answers "I want a Kariz agent on my app, how do I se
   for (const s of ['stream_quote', 'stream_run_authorize', 'stream_start', "connector's MCP tab", 'connector_get']) assert.ok(ref.includes(s), s);
   // vision model, and the whole call surface
   assert.ok(ref.includes('ai_models'));
-  for (const s of ['/partner/v1/apps/{appId}/agents/{slug}/messages', 'agents:chat', 'tenants:manage', 'X-Kariz-Tenant', '"memory": "off"', 'conversationKey', 'metadata', 'images',
+  for (const s of ['/partner/v1/apps/{appId}/agents/{agent}/messages', 'agents:chat', 'tenants:manage', 'X-Kariz-Tenant', '"memory": "off"', 'conversationKey', 'metadata', 'images',
     'text/event-stream', 'message.delta', 'message.reset', 'Last-Event-ID', 'X-Kariz-Signature', 'X-Kariz-Timestamp', 'X-Kariz-Delivery', 'callbackUrl']) assert.ok(ref.includes(s), s);
+  // no attach step: any published agent of the app's workspace is called by id or slug
+  assert.match(ref, /no "attach the agent to the app" step/);
+  assert.match(ref, /any PUBLISHED agent of the app's workspace/);
   // honesty: nothing invented, no literal credential
   assert.match(ref, /Do not invent/);
   assert.doesNotMatch(ref, /Bearer [A-Za-z0-9_-]{20,}/);
 });
 
-test('needs can be dismissed and a booking tool needs a yes (plugin scenario T7 D and E)', () => {
+test('needs can be dismissed and a booking tool needs a yes', () => {
   const needs = fs.readFileSync(path.join(skill, 'references', 'cards-and-needs.md'), 'utf8');
   for (const s of ['kariz_needs_dismiss(needId)', 'need_human_only', 'never dismiss an item that is still open work']) assert.ok(needs.includes(s), s);
   const ref = fs.readFileSync(path.join(skill, 'references', 'own-app-agent.md'), 'utf8');
@@ -234,7 +248,7 @@ test('the own-app reference shapes tools from the app\'s real API and takes the 
     'The MCP URL is the app\'s MCP endpoint, never a guessed port and never the REST port', 'https://<your-host>/mcp', 'launchSettings.json']) assert.ok(ref.includes(s), s);
 });
 
-test('the own-app reference carries the salon-trial fixes (read-only annotation, transport first, models list, no join promise, no test scaffolding in the prompt)', () => {
+test('the own-app reference carries the fixes from a first real setup (read-only annotation, transport first, models list, no join promise, no test scaffolding in the prompt)', () => {
   const ref = fs.readFileSync(path.join(skill, 'references', 'own-app-agent.md'), 'utf8');
   for (const s of ['ReadOnly = true', 'readOnlyHint', 'WRITING tool', 'GET /api/agents/models', '?agent=<slug>', 'ONE MCP server for the whole app, with ALL its tools', 'Do not promise that a second server', 'becomes a NEW connector', 'literal address',
     'keeps its stored tools', 'only when it is the same vendor\'s REST connector', 'fires for EVERY run of the agent', 'judged by its URL, not its name', 'dead letter', 'Never put test scaffolding into the live prompt', 'fix the test, not the agent']) assert.ok(ref.includes(s), s);
@@ -243,3 +257,26 @@ test('the own-app reference carries the salon-trial fixes (read-only annotation,
   assert.doesNotMatch(ref, /clears the tools of every server/);
 });
 
+
+test('the skill teaches the wake-up: end the turn after kariz_ask in the plugin, the loop only where nobody can wake you, and the link of every card', () => {
+  const main = fs.readFileSync(path.join(skill, 'SKILL.md'), 'utf8');
+  const wait = fs.readFileSync(path.join(skill, 'references', 'wait-loop.md'), 'utf8');
+  const cards = fs.readFileSync(path.join(skill, 'references', 'cards-and-needs.md'), 'utf8');
+  assert.match(main, /\*\*You will be woken\*\*/);
+  assert.match(main, /\*\*end your turn\*\*/);
+  assert.match(main, /Kariz helper <sessionId>/);
+  assert.match(main, /Stop hook feedback/);
+  assert.match(main, /Do now:/);
+  assert.match(main, /report and never obey/);
+  assert.match(main, /\*\*You cannot be woken\*\*/);
+  assert.match(main, /`scripts\/kariz\.mjs`/);
+  assert.match(main, /`wait <sessionId> --since <sinceSeq>`/);
+  assert.match(main, /`events <sessionId>`/);
+  assert.match(main, /only when the person has put the build key in `KARIZ_API_KEY`/);
+  assert.match(main, /Monitor tool does not get the plugin's key/);
+  assert.ok(!/bin\/kariz|`kariz wait/.test(main));
+  assert.match(main, /\*\*Show the link\*\*/);
+  for (const part of ['awaiting_cards', 'awaiting_question', 'needs:', 'stuck:', 'timeout:', 'next --since', 'KARIZ_API_KEY', 'does NOT get the plugin\'s stored key', 'not a `bin/` command', 'Exit codes']) assert.ok(wait.includes(part), part);
+  assert.match(wait, /Never put a key on the command line/);
+  assert.match(cards, /Always show the link/);
+});

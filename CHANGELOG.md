@@ -1,9 +1,17 @@
 # Changelog
 
-## 0.1.0 (unreleased)
-- Plugin scenario T7: `kariz_needs_dismiss` (close an obsolete NEEDS YOU item; decisions stay the person's) in the tool snapshot and in cards-and-needs.md; own-app-agent.md: a booking, payment or cancellation tool needs a yes (a confirm turn or the node's approval).
-- Tool snapshot regenerated from Core release 2026-11f c2 (`workflow_node_guide`: `types` is optional). own-app-agent.md mirrors Core skill kariz-own-app-agent 1.2.0: tools are shaped from the app's real API (OpenAPI/routes, the same argument names) and the MCP URL is the app's own endpoint, never a guessed or REST port.
-- own-app-agent.md after the salon trial: read tools marked ReadOnly (else every tool imports as writing), the transport value first, the models list, no "joins the same connector" promise (an import creates a new connector; a literal URL without environments; a saved list clears tools), no test scaffolding in the live prompt.
-- New reference `own-app-agent.md` (section 11 of the skill): a developer whose own app has no MCP server asks how to set up a Kariz agent on it. Build the MCP servers in their repo (.NET SDK first), URL reachable by Kariz, key kept in a Kariz connection, import by a connector helper, the agent built by a workflow helper, person-only steps, and how the app calls the agent (memory off, conversation key, metadata, images, SSE with message.reset, webhook HMAC). Mirrors the Core skill kariz-own-app-agent.
-- Ready to publish: MIT licence, privacy policy URL, repository and homepage in the manifests, the Kariz icon (`.claude-plugin/icon.png`, 512x512, rendered from the logo of kariz-react `public/assets/KarizLogo.svg`), security reporting through GitHub private vulnerability reporting, install lines for `runkariz/kariz-claude-plugin`.
-- First draft: plugin (MCP connection with a sensitive `userConfig` key, hooks, optional status line), the `kariz-orchestrator` skill with references, the skill guard and ZIP build, setup docs for Claude Code, Claude web and Claude Code on the web.
+## 0.2.0
+- **A helper's news wakes Claude by itself.** After `kariz_ask` the plugin starts the wait for you; the wake-up line says who sent it, what happened and the exact next call. It is the plugin's own message, not a hook error. `node scripts/kariz.mjs wait <sessionId>` and `events <sessionId>` are there for scripts and the Monitor tool.
+- **Newcomer mode.** If you know nothing about Kariz, Claude asks at most three questions in your words, explains a Kariz word once, gives one plan, and lists every step only you can do as a numbered checklist with its link.
+- **Claude asks Kariz first.** `kariz_capabilities` tells Claude what Kariz can and cannot do before it asks you. A missing project or app is created with `kariz_project_create` / `kariz_app_create`: a card in Kariz, nothing exists until you approve it.
+- **Every page Claude names is a link** taken from what a tool returned (card, need, session or page), never a description of a screen.
+- **Human-only cards stay yours.** The card's own `claudeMayAnswer` flag decides, never its kind; Claude gives you the link and does not answer for you.
+- **New tool:** `kariz_needs_dismiss` closes an obsolete "needs you" item; decisions stay yours.
+- **Own app:** a new reference for developers whose own app has no MCP server, on setting up a Kariz agent on it (read tools marked read-only, the app's real argument names, a booking, payment or cancellation tool needs a yes).
+- The tool list is regenerated from the current Kariz release.
+
+Update with `/plugin update kariz`. The build key is asked for once and kept in your system's secure storage (option `kariz_api_key`, scopes `mcp:read` and `mcp:helper`). Nothing else to configure.
+
+## 0.1.0
+- First version: the plugin (MCP connection with a sensitive `userConfig` key, hooks, optional status line), the `kariz-orchestrator` skill with references, the skill guard and ZIP build, and setup docs for Claude Code, Claude on the web and Claude Code on the web.
+- MIT licence, privacy policy URL, repository and homepage in the manifests, icon, and security reporting through GitHub private vulnerability reporting.

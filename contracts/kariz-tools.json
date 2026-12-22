@@ -359,6 +359,17 @@
       ]
     },
     {
+      "name": "kariz_capabilities",
+      "scope": "mcp:read",
+      "readOnly": true,
+      "params": [
+        {
+          "name": "topic",
+          "required": false
+        }
+      ]
+    },
+    {
       "name": "memory_search",
       "scope": "mcp:read",
       "readOnly": true,
@@ -657,6 +668,17 @@
         {
           "name": "version",
           "required": false
+        }
+      ]
+    },
+    {
+      "name": "workflow_prompt_diff",
+      "scope": "mcp:read",
+      "readOnly": true,
+      "params": [
+        {
+          "name": "workflowId",
+          "required": true
         }
       ]
     },
@@ -1182,6 +1204,33 @@
       ]
     },
     {
+      "name": "kariz_app_create",
+      "scope": "mcp:helper",
+      "readOnly": false,
+      "params": [
+        {
+          "name": "name",
+          "required": true
+        },
+        {
+          "name": "slug",
+          "required": true
+        },
+        {
+          "name": "audience",
+          "required": false
+        },
+        {
+          "name": "tenantClientId",
+          "required": false
+        },
+        {
+          "name": "project",
+          "required": false
+        }
+      ]
+    },
+    {
       "name": "kariz_ask",
       "scope": "mcp:helper",
       "readOnly": false,
@@ -1368,6 +1417,29 @@
         {
           "name": "needId",
           "required": true
+        }
+      ]
+    },
+    {
+      "name": "kariz_project_create",
+      "scope": "mcp:helper",
+      "readOnly": false,
+      "params": [
+        {
+          "name": "name",
+          "required": true
+        },
+        {
+          "name": "key",
+          "required": false
+        },
+        {
+          "name": "description",
+          "required": false
+        },
+        {
+          "name": "kind",
+          "required": false
         }
       ]
     },

@@ -12,7 +12,7 @@ Open one session per job and keep it for follow-ups on the same job (`kariz_sess
 
 ## Modes
 Set with `kariz_session_new(mode)`; the default is `autopilot`.
-- `autopilot`: Kariz approves the cards the role may approve and takes safe defaults for questions, recording each as an assumption. Never automatically: publish to live, real sends to real people, entering or reading secrets, deleting data, live tenants' data. Those become NEEDS YOU items. Hard stops end the run with `state: stopped`.
+- `autopilot`: Kariz approves the cards the role may approve and takes safe defaults for questions, recording each as an assumption. Never automatically: publish to live, real sends to real people, entering or reading secrets, deleting data, live tenants' data, anything that moves a host or a login, schedules, run-once, upgrades. Those become NEEDS YOU items or human-only cards. Hard stops end the run with `state: stopped`.
 - `ask`: cards wait for you (only the ones marked `claudeMayAnswer`) or the user.
 - `strict`: you may not answer cards at all.
 

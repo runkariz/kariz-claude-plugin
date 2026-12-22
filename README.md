@@ -21,6 +21,14 @@ Claude Code, one step: `/plugin install kariz --marketplace runkariz/kariz-claud
    - **Claude on the web or desktop (chat)**: [docs/setup-claude-web.md](docs/setup-claude-web.md)
    - **Claude Code on the web**: [docs/setup-claude-code-web.md](docs/setup-claude-code-web.md)
 
+## What's new in 0.2.0
+
+- **A finished helper wakes Claude without polling.** The plugin starts the wait by itself after `kariz_ask`, and the wake-up line says who sent it, what happened and the exact next call (it is the plugin's own message, not a hook error).
+- **Newcomer mode.** When you know nothing about Kariz, Claude asks at most three questions in your words, explains a Kariz word once, and lists every step only you can do as a numbered checklist with its link.
+- **`kariz_capabilities`.** Claude asks Kariz what it can and cannot do before asking you; a missing project or app is created through `kariz_project_create` / `kariz_app_create`: a card in Kariz, nothing exists until you approve it.
+
+**Install or update:** `/plugin install kariz --marketplace runkariz/kariz-claude-plugin` the first time, `/plugin update kariz` afterwards. Claude Code asks for the build key (option `kariz_api_key`) once and keeps it in your system's secure storage, never in a file; to change it, run `/plugin` and edit the plugin's options. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+
 ## Connection details
 
 - MCP server: `https://api.trykariz.com/api/agent/mcp` (override with the environment variable `KARIZ_MCP_URL`, for example for a local Core).
@@ -29,7 +37,7 @@ Claude Code, one step: `/plugin install kariz --marketplace runkariz/kariz-claud
 
 ## What it never does
 
-- It never stores your key in a file: Claude Code keeps it in your system's secure storage (the plugin asks for it once).
+- It never stores your key in a file: Claude Code keeps it in your system's secure storage (the plugin asks for it once). The background wait that wakes Claude when a helper has news reads it from the environment of its own hook process, never from a file or a command line. `node scripts/kariz.mjs wait|events <sessionId>` run in a shell or by the Monitor tool needs the key in `KARIZ_API_KEY` (Claude Code does not pass the stored key to those).
 - It never publishes to live, sends to real people, reads or writes secrets, or deletes data for you. Those steps come back to you as a "needs you" list.
 - It shows no spend in progress lines. Helper work is billed in Kariz credits, not to your Claude plan; ask for usage when you want to see it.
 - Anything Claude reads from Kariz is sent to Anthropic as part of your chat.

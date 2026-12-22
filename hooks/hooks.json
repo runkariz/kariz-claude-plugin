@@ -1,13 +1,38 @@
 {
-  "description": "Kariz: a one-line project hint at session start, and the helper state for the optional status line.",
+  "description": "Kariz: a one-line project hint at session start, the helper state for the optional status line, and a background wait that wakes Claude when a helper needs it.",
   "hooks": {
     "SessionStart": [
-      { "hooks": [ { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/session-start.mjs\"" } ] }
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/session-start.mjs\""
+          }
+        ]
+      }
     ],
     "PostToolUse": [
       {
         "matcher": "mcp__plugin_kariz_kariz__kariz_.*",
-        "hooks": [ { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/track.mjs\"", "timeout": 5 } ]
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/track.mjs\"",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__plugin_kariz_kariz__kariz_(ask|reverify)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/arm-wait.mjs\"",
+            "async": true,
+            "asyncRewake": true,
+            "timeout": 2760
+          }
+        ]
       }
     ]
   }

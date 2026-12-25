@@ -23,7 +23,7 @@ Claude Code, one step: `/plugin install kariz --marketplace runkariz/kariz-claud
 
 ## What's new in 0.2.1
 
-- **Costs and usage of your agents.** Ask what your agents cost or how often they fail: Claude looks in your Kariz workspace first and can write the report code for your own backend.
+- **Costs and usage of your agents.** Ask what your agents cost or how often they fail: Claude checks your working folder, then your Kariz workspace, and can write the report code for your own backend.
 
 ## What's new in 0.2.0
 

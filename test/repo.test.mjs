@@ -60,12 +60,18 @@ test('one version everywhere', () => {
   assert.ok(read('CHANGELOG.md').startsWith(`# Changelog\n\n## ${version}\n`));
 });
 
-test('a question about the cost, usage or failures of "my agents" leads to the skill, which checks the workspace and leaves other frameworks alone', () => {
+test('a question about the cost, usage or failures of "my agents" leads to the skill, which checks the working folder, then the workspace, and leaves other frameworks alone', () => {
   const skill = read('skills/kariz-orchestrator/SKILL.md');
   const description = skill.match(/^description: (.*)$/m)[1];
   assert.match(description, /what their agents cost, how much they are used or how often they fail/);
-  assert.match(description, /check the workspace first/);
-  assert.match(description, /Not for agents the user clearly built with another framework/);
+  assert.match(description, /check the working folder, then the workspace/);
+  assert.match(description, /Not for agents built with another framework/);
+  // the folder comes first: with the workspace first, a project on another framework got a Kariz report
+  const section = skill.slice(skill.indexOf('## 10b.'), skill.indexOf('## 11.'));
+  assert.match(section, /open the working folder's code FIRST, before any Kariz tool/);
+  assert.ok(section.indexOf('another framework') < section.indexOf('`app_list`'));
+  assert.match(section, /ask one question before you write code/);
+  for (const text of [read('README.md'), read('CHANGELOG.md')]) assert.doesNotMatch(text, /workspace first/);
   for (const text of [skill, read('skills/kariz-orchestrator/references/own-app-agent.md')])
     assert.ok(text.includes('`kariz_capabilities(topic: "agent_reports")`'));
 });

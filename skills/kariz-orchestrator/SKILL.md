@@ -1,6 +1,6 @@
 ---
 name: kariz-orchestrator
-description: Use when the user wants to build, change, test or check anything in their Kariz workspace (connectors, endpoints, workflows, collections, tenants, apps) from this chat. Read the workspace directly with the Kariz read tools, and hand the building to Kariz's helper agents (kariz_project_open, kariz_session_new, kariz_ask, kariz_wait), then report what was verified and what only the user can do. Also use when the user asks what their agents cost, how much they are used or how often they fail, or wants a report or code for it, and has not said which platform the agents run on: they may be Kariz agents, so check the workspace first instead of guessing. Not for agents the user clearly built with another framework.
+description: Use when the user wants to build, change, test or check anything in their Kariz workspace (connectors, endpoints, workflows, collections, tenants, apps) from this chat. Read the workspace directly with the Kariz read tools, and hand the building to Kariz's helper agents (kariz_project_open, kariz_session_new, kariz_ask, kariz_wait), then report what was verified and what only the user can do. Also use when the user asks what their agents cost, how much they are used or how often they fail, or wants a report or code for it, and has not said which platform the agents run on: they may be Kariz agents, so check the working folder, then the workspace, instead of guessing. Not for agents built with another framework, such as those in the code of the working folder.
 compatibility: Needs the Kariz MCP connection (a build key with mcp:read and mcp:helper, or the Kariz connector on claude.ai). Works with any Claude surface that can call MCP tools.
 metadata:
   version: "0.2.1"
@@ -111,7 +111,10 @@ When an app or workflow is ready to be called by someone else, `api_manifest` gi
 
 ## 10b. What the user's agents cost, how they are used, how often they fail
 
-- **"My agents" without a platform**: look before you answer. `app_list`, then `api_manifest` for the app, lists the published Kariz agents. If there are some, say in one line that you take the question to mean them, name them, and go on. If there are none, or the user's words or repository point to another framework, say what you found and ask which agents they mean, or help with that framework without Kariz. Never write a tracker for a platform you only assumed.
+- **"My agents" without a platform**: open the working folder's code FIRST, before any Kariz tool.
+  - It builds or runs agents with another framework: those are the user's agents. Help with that framework, without Kariz (at most one sentence that Kariz agents exist too).
+  - It shows nothing of the kind: look in the workspace. `app_list`, then `api_manifest` for an app, lists the published Kariz agents. If there are some, say in one line that you take the question to mean them, name them, and go on. If there are none, say so and ask which agents they mean.
+  - The code itself points to both (it calls Kariz, or has both kinds of agents): ask one question before you write code.
 - **A report or code for Kariz agents**: call `kariz_capabilities(topic: "agent_reports")` before you write anything and follow `references/own-app-agent.md`, section 7. No helper session is needed.
 - `kariz_usage` is something else: what your helper sessions cost, not what the user's agents cost.
 
@@ -123,7 +126,7 @@ When the user wants a Kariz agent backed by THEIR OWN app (an app with no MCP se
 
 - One project per product. The sessions belong to the project, so after the chat is cleared call `kariz_project_open` again and continue; do not start over.
 - Check before you write: read the current state (`workflow_get`, `workflow_check`) so you do not ask a helper to build what exists.
-- Keep the user's time: short status lines, one decision at a time, no log dumps.
+- Keep the user's time: short status lines, one decision at a time, no log dumps, no mention of this skill or its sections.
 - Tools named in this skill but missing from your tool list are newer or older than the user's Kariz version, or need a scope the key lacks: say so, and continue without them.
 
 Troubleshooting (auth errors, missing scopes, a stuck session): `references/troubleshooting.md`.

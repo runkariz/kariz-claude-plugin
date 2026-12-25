@@ -1,9 +1,9 @@
 ---
 name: kariz-orchestrator
-description: Use when the user wants to build, change, test or check anything in their Kariz workspace (connectors, endpoints, workflows, collections, tenants, apps) from this chat. Read the workspace directly with the Kariz read tools, and hand the building to Kariz's helper agents (kariz_project_open, kariz_session_new, kariz_ask, kariz_wait), then report what was verified and what only the user can do.
+description: Use when the user wants to build, change, test or check anything in their Kariz workspace (connectors, endpoints, workflows, collections, tenants, apps) from this chat. Read the workspace directly with the Kariz read tools, and hand the building to Kariz's helper agents (kariz_project_open, kariz_session_new, kariz_ask, kariz_wait), then report what was verified and what only the user can do. Also use when the user asks what their agents cost, how much they are used or how often they fail, or wants a report or code for it, and has not said which platform the agents run on: they may be Kariz agents, so check the workspace first instead of guessing. Not for agents the user clearly built with another framework.
 compatibility: Needs the Kariz MCP connection (a build key with mcp:read and mcp:helper, or the Kariz connector on claude.ai). Works with any Claude surface that can call MCP tools.
 metadata:
-  version: "0.2.0"
+  version: "0.2.1"
   publisher: Kariz
 ---
 
@@ -108,6 +108,12 @@ If the key has `mcp:data` (an admin creates it), extra read tools exist: `collec
 ## 10. Handover
 
 When an app or workflow is ready to be called by someone else, `api_manifest` gives the callable workflows, collections and schemas of a project or app in one answer. Use it for "how do I call this?" and for the closing summary.
+
+## 10b. What the user's agents cost, how they are used, how often they fail
+
+- **"My agents" without a platform**: look before you answer. `app_list`, then `api_manifest` for the app, lists the published Kariz agents. If there are some, say in one line that you take the question to mean them, name them, and go on. If there are none, or the user's words or repository point to another framework, say what you found and ask which agents they mean, or help with that framework without Kariz. Never write a tracker for a platform you only assumed.
+- **A report or code for Kariz agents**: call `kariz_capabilities(topic: "agent_reports")` before you write anything and follow `references/own-app-agent.md`, section 7. No helper session is needed.
+- `kariz_usage` is something else: what your helper sessions cost, not what the user's agents cost.
 
 ## 11. An agent on the user's own app
 

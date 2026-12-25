@@ -66,7 +66,7 @@ test('every kariz_ tool in the snapshot has a side and the read ones are read-on
 
 test('the ZIP has the folder at the root, the right files, and unpacks with a real unzip', () => {
   const out = buildSkillZip(root, fs.mkdtempSync(path.join(os.tmpdir(), 'kariz-zip-')));
-  assert.match(path.basename(out), /^kariz-orchestrator-0\.2\.0\.zip$/);
+  assert.match(path.basename(out), /^kariz-orchestrator-0\.2\.1\.zip$/);
   assert.ok(fs.statSync(out).size < 200 * 1024);
   const buf = fs.readFileSync(out);
   // read the central directory ourselves

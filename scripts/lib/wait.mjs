@@ -15,7 +15,7 @@ export const UNTIL = ['idle', 'card', 'question', 'needs', 'failed'];
 export const DEFAULT_TIMEOUT_SECONDS = 20 * 60;
 const MAX_TIMEOUT_SECONDS = 6 * 60 * 60;
 const PROTOCOL_VERSION = '2025-06-18';
-const CLIENT = { name: 'kariz-cli', version: '0.2.0' };
+const CLIENT = { name: 'kariz-cli', version: '0.2.1' };
 const MAX_LINE = 600;
 /** The wake-up line carries the instruction first and the helper's words after it, so it gets room for both. */
 const MAX_WAKE_LINE = MAX_LINE + 700;

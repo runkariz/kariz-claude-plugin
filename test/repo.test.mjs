@@ -50,3 +50,22 @@ test('CI scans for secrets with the free gitleaks CLI: pinned release, checksum 
   assert.match(ci, /fetch-depth: 0/);
   assert.match(ci, /plugin validate \. --strict/);
 });
+
+test('one version everywhere', () => {
+  const version = JSON.parse(read('package.json')).version;
+  assert.equal(JSON.parse(read('.claude-plugin/plugin.json')).version, version);
+  assert.ok(JSON.parse(read('.claude-plugin/marketplace.json')).plugins.every(p => p.version === version));
+  assert.ok(read('skills/kariz-orchestrator/SKILL.md').includes(`\n  version: "${version}"\n`));
+  assert.ok(read('scripts/lib/wait.mjs').includes(`version: '${version}'`));
+  assert.ok(read('CHANGELOG.md').startsWith(`# Changelog\n\n## ${version}\n`));
+});
+
+test('a question about the cost, usage or failures of "my agents" leads to the skill, which checks the workspace and leaves other frameworks alone', () => {
+  const skill = read('skills/kariz-orchestrator/SKILL.md');
+  const description = skill.match(/^description: (.*)$/m)[1];
+  assert.match(description, /what their agents cost, how much they are used or how often they fail/);
+  assert.match(description, /check the workspace first/);
+  assert.match(description, /Not for agents the user clearly built with another framework/);
+  for (const text of [skill, read('skills/kariz-orchestrator/references/own-app-agent.md')])
+    assert.ok(text.includes('`kariz_capabilities(topic: "agent_reports")`'));
+});

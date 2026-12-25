@@ -21,6 +21,10 @@ Claude Code, one step: `/plugin install kariz --marketplace runkariz/kariz-claud
    - **Claude on the web or desktop (chat)**: [docs/setup-claude-web.md](docs/setup-claude-web.md)
    - **Claude Code on the web**: [docs/setup-claude-code-web.md](docs/setup-claude-code-web.md)
 
+## What's new in 0.2.1
+
+- **Costs and usage of your agents.** Ask what your agents cost or how often they fail: Claude looks in your Kariz workspace first and can write the report code for your own backend.
+
 ## What's new in 0.2.0
 
 - **A finished helper wakes Claude without polling.** The plugin starts the wait by itself after `kariz_ask`, and the wake-up line says who sent it, what happened and the exact next call (it is the plugin's own message, not a hook error).

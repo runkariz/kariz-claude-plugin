@@ -1,7 +1,7 @@
 {
   "name": "kariz",
   "displayName": "Kariz",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Build and check Kariz connectors, workflows, collections and apps from your own Claude: read your workspace directly and hand the building to Kariz's helper agents, with progress, cards and a verified final report.",
   "author": {
     "name": "Kariz"

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.1
+- **Costs and usage of your agents.** Ask what your agents cost, how much they are used or how often they fail, and Claude looks in your Kariz workspace first instead of guessing which agents you mean. For your own backend it writes the report code from Kariz's own guide (`kariz_capabilities`, topic `agent_reports`). If you mean agents built with another framework, say so and Claude leaves Kariz out of it.
+
 ## 0.2.0
 - **A helper's news wakes Claude by itself.** After `kariz_ask` the plugin starts the wait for you; the wake-up line says who sent it, what happened and the exact next call. It is the plugin's own message, not a hook error. `node scripts/kariz.mjs wait <sessionId>` and `events <sessionId>` are there for scripts and the Monitor tool.
 - **Newcomer mode.** If you know nothing about Kariz, Claude asks at most three questions in your words, explains a Kariz word once, gives one plan, and lists every step only you can do as a numbered checklist with its link.

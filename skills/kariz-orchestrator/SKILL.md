@@ -114,7 +114,8 @@ When an app or workflow is ready to be called by someone else, `api_manifest` gi
 - **"My agents" without a platform**: open the working folder's code FIRST, before any Kariz tool.
   - It builds or runs agents with another framework: those are the user's agents. Help with that framework, without Kariz (at most one sentence that Kariz agents exist too).
   - It shows nothing of the kind: look in the workspace. `app_list`, then `api_manifest` for an app, lists the published Kariz agents. If there are some, say in one line that you take the question to mean them, name them, and go on. If there are none, say so and ask which agents they mean.
-  - The code itself points to both (it calls Kariz, or has both kinds of agents): ask one question before you write code.
+  - The code calls Kariz's agents and no other framework's: those are the Kariz agents, go on.
+  - The code has both: ask one question before you write code.
 - **A report or code for Kariz agents**: call `kariz_capabilities(topic: "agent_reports")` before you write anything and follow `references/own-app-agent.md`, section 7. No helper session is needed.
 - `kariz_usage` is something else: what your helper sessions cost, not what the user's agents cost.
 

@@ -70,7 +70,8 @@ test('a question about the cost, usage or failures of "my agents" leads to the s
   const section = skill.slice(skill.indexOf('## 10b.'), skill.indexOf('## 11.'));
   assert.match(section, /open the working folder's code FIRST, before any Kariz tool/);
   assert.ok(section.indexOf('another framework') < section.indexOf('`app_list`'));
-  assert.match(section, /ask one question before you write code/);
+  assert.match(section, /The code calls Kariz's agents and no other framework's: those are the Kariz agents, go on\./);
+  assert.match(section, /The code has both: ask one question before you write code\./);
   for (const text of [read('README.md'), read('CHANGELOG.md')]) assert.doesNotMatch(text, /workspace first/);
   for (const text of [skill, read('skills/kariz-orchestrator/references/own-app-agent.md')])
     assert.ok(text.includes('`kariz_capabilities(topic: "agent_reports")`'));
